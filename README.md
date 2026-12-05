@@ -5,6 +5,7 @@ Study notes prepared by Amir Abbas Sardarzadeh, with derivations, worked example
 | Notes | Read | Edit |
 | --- | --- | --- |
 | Advanced Communication Systems | [PDF](notes/advanced-communication/Advanced_Communication_Notes.pdf) | [LaTeX](notes/advanced-communication/Advanced_Communication_Notes.tex) |
+| Advanced Digital Signal Processing | [PDF](notes/advanced-dsp/Advanced_DSP_Notes.pdf) | [LaTeX](notes/advanced-dsp/Advanced_DSP_Notes.tex) |
 | Detection and Estimation Theory | [PDF](notes/detection-and-estimation/Detection_and_Estimation_Theory_Notes.pdf) | [LaTeX](notes/detection-and-estimation/Detection_and_Estimation_Theory_Notes.tex) |
 | Digital Communication | [PDF](notes/digital-communication/Digital_Communication_Complete.pdf) | [LaTeX](notes/digital-communication/Digital_Communication_Complete.tex) |
 | Digital Signal Processing | [PDF](notes/dsp/DSP_Notes.pdf) | [LaTeX](notes/dsp/DSP_Notes.tex) |
@@ -28,6 +29,8 @@ The notes credit the courses and references they draw on.
 Corrections, clearer explanations, and new worked examples are welcome. Open the relevant LaTeX source, click the pencil icon, and submit a pull request explaining the change. If you rebuild the PDF, include it with the source update.
 
 To build locally, run `latexmk -pdf filename.tex` from the folder containing the source.
+
+To regenerate the Advanced DSP image examples, run `run('code/mdsp/make_mdsp_images.m')` from that course's folder in MATLAB with the Signal Processing and Image Processing Toolboxes.
 
 ## License
 
