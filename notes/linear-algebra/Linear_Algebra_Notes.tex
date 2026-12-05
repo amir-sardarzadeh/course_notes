@@ -1,0 +1,3932 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.15in,bottom=1.10in,left=1.13in,right=1.13in,
+  headheight=19pt,headsep=.28in,footskip=.54in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,setspace}
+\microtypesetup{nopatch=footnote}
+\setstretch{1.16}
+\usepackage[skip=6pt plus 2pt,indent=0pt]{parskip}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,enumitem,needspace,float,adjustbox,placeins}
+\usepackage{fancyhdr,titlesec,caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage[colorlinks,linkcolor=navy,citecolor=navy,urlcolor=navy,
+   pdftitle={Linear Algebra},pdfauthor={Amir Abbas Sardarzadeh},
+   pdfsubject={Notes based on Gilbert Strang's MIT 18.06 lectures}]{hyperref}
+
+\definecolor{navy}{RGB}{20,60,115}
+\definecolor{blueplot}{RGB}{23,99,175}
+\definecolor{redplot}{RGB}{164,59,23}
+\definecolor{greenplot}{RGB}{33,119,76}
+\definecolor{violetplot}{RGB}{109,68,154}
+\definecolor{codebg}{RGB}{246,248,251}
+\newsavebox{\coursehead}
+\AtBeginDocument{\sbox{\coursehead}{\scriptsize\sffamily\color{black!62}Linear Algebra
+  \enspace\textbar\enspace{\bfseries Amir Abbas Sardarzadeh}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\parbox[b]{\dimexpr\headwidth-\wd\coursehead-12pt\relax}{%
+  \raggedright\scriptsize\sffamily\color{black!60}\nouppercase{\leftmark}}}
+\fancyhead[R]{\usebox{\coursehead}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}
+\renewcommand{\headrulewidth}{.5pt}
+\renewcommand{\footrulewidth}{.5pt}
+\titleformat{\section}{\normalfont\LARGE\bfseries\color{navy}\raggedright}
+  {\thesection}{.7em}{}[\vspace{4pt}\color{navy}\titlerule]
+\titleformat{\subsection}{\normalfont\large\bfseries\color{navy}\raggedright}
+  {\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{navy}\raggedright}
+  {\thesubsubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{0pt}{1.4em}
+\titlespacing*{\subsection}{0pt}{1.7em plus .2em}{.6em}
+\newcommand{\sectionbreak}{\FloatBarrier\Needspace{8\baselineskip}}
+\captionsetup{font=small,labelfont=bf,skip=8pt,margin=.32cm}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\jot}{4pt}
+\setlength{\hfuzz}{.5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\numberwithin{equation}{section}
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\HH}{^{*}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\Null}{\mathcal N}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\cv}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\rref}{rref}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\adj}{adj}
+
+\tikzset{axisline/.style={-{Latex[length=1.6mm]},black!72},
+  arrow/.style={-{Latex[length=2.0mm]},thick},
+  flow/.style={arrow,navy},
+  guide/.style={gray!75,dashed,thin},
+  box/.style={draw=navy,fill=blueplot!5,rounded corners=2pt,align=center,
+    inner sep=5pt,minimum height=7mm,font=\small},
+  vertex/.style={circle,draw=navy,fill=white,inner sep=2pt,minimum size=6mm}}
+\tcbset{coursebox/.style={enhanced,boxrule=.55pt,arc=1.5pt,top=7pt,bottom=6pt,
+  left=9pt,right=9pt,before skip=10pt,after skip=11pt,
+  fonttitle=\sffamily\bfseries}}
+\newtcolorbox{result}[1]{coursebox,title={#1},colback=blueplot!4,colframe=navy}
+\newtcolorbox{worked}[1]{coursebox,breakable,lines before break=3,
+  title={#1},colback=orange!4,colframe=redplot!88!black}
+\newcommand{\answer}{\par\smallskip\textbf{Solution.}\enspace}
+\lstdefinestyle{labpython}{language=Python,basicstyle=\footnotesize\ttfamily\setstretch{1.00},
+  keywordstyle=\color{navy}\bfseries,commentstyle=\color{greenplot!80!black}\itshape,
+  stringstyle=\color{redplot},backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{black!20},framesep=4pt,breaklines=true,showstringspaces=false,
+  columns=fullflexible,keepspaces=true,xleftmargin=5pt,xrightmargin=5pt,
+  aboveskip=8pt,belowskip=9pt}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.1in}
+{\color{navy}\rule{.88\linewidth}{1pt}\par}
+\vspace{.55in}
+{\Huge\bfseries\color{navy} Linear Algebra\par}
+\vspace{.22in}
+{\Large Course Notes\par}
+\vspace{.52in}
+{\color{navy}\rule{.88\linewidth}{.55pt}\par}
+\vspace{.55in}
+{\large Systems of equations and vector spaces\par}
+{\large Orthogonality, projections and least squares\par}
+{\large Determinants, eigenvalues and matrix factorizations\par}
+{\large Fourier transforms, networks and image compression\par}
+\vfill
+{\large MIT 18.06 lectures by Gilbert Strang\par}
+\vspace{.13in}
+{\large Notes by Amir Abbas Sardarzadeh\par}
+\vspace*{.62in}
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\section*{Notation and study guide}
+\addcontentsline{toc}{section}{Notation and study guide}
+\markboth{Notation and study guide}{}
+A standard path through the notes is to solve a system by hand, describe its full solution set, then ask what to do when the data are incompatible. The resulting ideas of rank and projection reappear in network equations, Fourier coefficients, and the singular value decomposition. Each worked example states the inputs, shows the reduction or calculation, and interprets the result in the underlying vector spaces.
+
+Vectors are columns unless a transpose is shown. The usual scalars are real numbers $\R$. The complex numbers $\C$ enter when a real rotation or differential equation has nonreal eigenvalues. For real matrices $A\T$ interchanges rows and columns. For complex matrices $A\HH=\overline A\T$ also conjugates all the entries. The Euclidean inner product is $\ip{x}{y}=x\HH y$, linear in its second entry, and $\norm{x}^2=x\HH x$. The standard basis vector $e_j$ has a one at coordinate $j$ and zeros elsewhere. A subscript on the identity $I_n$ gives its size. A superscript $A^k$ is a matrix power, and $A^+$ will denote the Moore--Penrose pseudoinverse.
+
+\begin{center}
+\begin{tabularx}{.95\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\R^n,\;\C^n$ & Vectors with $n$ real or complex entries.\\
+$A\in\R^{m\times n}$ & An $m$-row, $n$-column matrix mapping $\R^n$ to $\R^m$.\\
+$\Col(A),\;\Null(A)$ & Column space $\{Ax:x\in\R^n\}$ and nullspace $\{x:Ax=0\}$.\\
+$S^\perp,\;\rank A$ & Orthogonal complement of $S$ and the dimension of $\Col(A)$.\\
+$P,L,U,D,Q,R$ & Common factor symbols. Their roles are stated in each factorization.\\
+$\lambda,\;\sigma$ & Eigenvalue and nonnegative singular value, respectively.\\
+$\norm A_2,\;\norm A_F$ & Spectral norm and Frobenius norm, defined in the SVD section.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+All numerical examples declare the matrices or data they use. The Python listings at the end of selected topics include the inputs and checks. Listings using NumPy identify that dependency. The figures are drawn in TikZ, and the LaTeX source includes their paths and numerical coordinates.
+
+\section{Linear Equations and Matrix Multiplication}\label{sec:equations}
+
+\subsection{Scalars, vectors and linear combinations}
+A scalar multiplies every entry of a vector. To add two vectors, add their corresponding entries. Thus for $u,v\in\R^n$ and real numbers $c,d$, the $j$th entry of $cu+dv$ is $cu_j+dv_j$. A \emph{linear combination} is any sum $c_1v_1+\cdots+c_kv_k$ with scalar coefficients. In the plane, the arrow for $u+v$ is reached by moving through $u$, then moving through a translated copy of $v$.
+
+A matrix $A=[a_1\ \cdots\ a_n]\in\R^{m\times n}$ has column vectors $a_j\in\R^m$. Its action on $x\in\R^n$ is
+\begin{equation}\label{eq:combination}
+ Ax=x_1a_1+\cdots+x_na_n,\qquad (Ax)_i=\sum_{j=1}^{n}a_{ij}x_j .
+\end{equation}
+The first form tells us why every output is in the span of the columns. The second form says that row $i$ evaluates one linear expression in the unknowns.
+
+\subsection{The row picture and the column picture}
+The equations
+\[
+ x-2y=1,\qquad 3x+2y=11
+ \quad\Longleftrightarrow\quad
+ \cv{1&-2\\3&2}\cv{x\\y}=\cv{1\\11}
+\]
+describe two lines in the $(x,y)$ plane. Adding the equations gives $4x=12$, then $y=1$. In the column picture the same numbers are the coefficients satisfying
+\[
+ 3\cv{1\\3}+\cv{-2\\2}=\cv{1\\11}.
+\]
+The row picture lives in the space of inputs. The column picture lives in the space of right-hand sides. Both happen to be $\R^2$ in this example. For a rectangular matrix the dimensions may differ.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+ \begin{scope}[x=.94cm,y=.86cm]
+  \draw[axisline] (-.5,0)--(5,0) node[right] {$x$};
+  \draw[axisline] (0,-.6)--(0,3.7) node[above] {$y$};
+  \draw[blueplot,thick] (.0,-.5)--(4.6,1.8) node[right,font=\scriptsize] {$x-2y=1$};
+  \draw[redplot,thick] (1.48,3.28)--(4.0,-.5);
+  \node[anchor=west,font=\scriptsize,redplot] at (1.35,3.55) {$3x+2y=11$};
+  \draw[guide] (3,0)--(3,1)--(0,1);
+  \fill[navy] (3,1) circle (1.7pt) node[above right] {$(3,1)$};
+  \node[below] at (3,0) {$3$}; \node[left] at (0,1) {$1$};
+  \node[font=\small\bfseries] at (2.5,-1) {Row picture};
+ \end{scope}
+ \begin{scope}[xshift=7.5cm,x=1.12cm,y=.285cm]
+  \draw[axisline] (-2.4,0)--(3.8,0) node[right] {$b_1$};
+  \draw[axisline] (0,-1.5)--(0,12.6) node[above] {$b_2$};
+  \draw[arrow,blueplot] (0,0)--(3,9) node[right] {$3a_1$};
+  \draw[arrow,greenplot] (3,9)--(1,11) node[above right] {$a_2$};
+  \draw[arrow,redplot] (0,0)--(1,11) node[left=2pt] {$b$};
+  \node[font=\small\bfseries] at (.65,-3) {Column picture};
+ \end{scope}
+\end{tikzpicture}
+\caption{The row picture locates the input $(3,1)$. The column picture constructs the output $(1,11)$ from three copies of the first column and one copy of the second. The panels use different coordinate scales.}
+\end{figure}
+
+\begin{worked}{A second two-equation example}
+For $2x-y=0$ and $-x+2y=3$ the two lines are $y=2x$ and $y=(3+x)/2$. They intersect at $(1,2)$. The right-hand side is obtained by
+\[
+ \cv{2\\-1}+2\cv{-1\\2}=\cv{0\\3}.
+\]
+The two columns are independent because neither is a scalar multiple of the other. In this case every right-hand side in the plane has a unique representation in the two columns. If the columns were parallel, attainable right-hand sides would lie on their line.
+\end{worked}
+
+\subsection{Equations and columns in three dimensions}
+In the row picture, an equation $r\T x=b$ with $r\ne0$ in three variables defines a plane normal to $r$. Three planes can meet at a point, have a larger common intersection, or have no common point. For the matrix and two right-hand sides
+\[
+ A=\cv{2&-1&0\\-1&2&-1\\0&-3&4},\qquad b=\cv{0\\-1\\4},\qquad b'=\cv{1\\1\\-3},
+\]
+$b$ is the third column, while $b'$ is the sum of the first two columns. Hence $x=e_3$ solves $Ax=b$ and $x'=e_1+e_2$ solves $Ax'=b'$. To see uniqueness directly, a homogeneous solution satisfies $y=2x$, $z=3x$, and $-3(2x)+4(3x)=0$, so $x=y=z=0$. There is therefore no other input giving either output. The same elimination can be done for arbitrary $b$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x={(1.10cm,-.38cm)},y={(.94cm,.24cm)},z={(0cm,1.12cm)},font=\small]
+ \draw[axisline] (0,0,0)--(2.1,0,0) node[below] {$x$};
+ \draw[axisline] (0,0,0)--(0,2.35,0) node[right] {$y$};
+ \draw[axisline] (0,0,0)--(0,0,1.65) node[above] {$z-1$};
+ \filldraw[blueplot,fill=blueplot!18,fill opacity=.60]
+ (-.65,-1.3,-.82)--(.65,1.3,-.82)--(.65,1.3,.82)--(-.65,-1.3,.82)--cycle;
+ \filldraw[redplot,fill=redplot!23,fill opacity=.44]
+ (-.78,-.69,-.6)--(1.98,.69,-.6)--(.78,.69,.6)--(-1.98,-.69,.6)--cycle;
+ \filldraw[greenplot,fill=greenplot!20,fill opacity=.56]
+ (-1.46,-.84,-.63)--(1.46,-.84,-.63)--(1.46,.84,.63)--(-1.46,.84,.63)--cycle;
+ \fill[navy] (0,0,0) circle (2.25pt);
+ \node[fill=white,inner sep=3pt,anchor=north east] at (-.04,-.03,-.03) {$(0,0,1)$};
+ \node[blueplot,anchor=west] at (.65,1.32,.91) {$2x-y=0$};
+ \node[redplot,anchor=east] at (-1.97,-.72,.64) {$-x+2y-z=-1$};
+ \node[greenplot,anchor=west] at (1.36,.9,.63) {$-3y+4z=4$};
+\end{tikzpicture}
+\caption{The three affine planes for $Ax=(0,-1,4)\T$. The sketch centers the vertical coordinate at $z=1$ so the intersection is visible.}
+\end{figure}
+
+\subsection{Multiplication from five viewpoints}
+If $A$ has $m$ rows and $n$ columns and $B$ has $n$ rows and $p$ columns, the product $C=AB$ has $m$ rows and $p$ columns. The matching $n$ measures the intermediate space. For example $(AB)_{34}=\sum_{k=1}^na_{3k}b_{k4}$ whenever these indices exist.
+\begin{align}
+ c_{ij}&=\sum_{k=1}^{n}a_{ik}b_{kj} &&\text{row against column},\\
+ C_{:j}&=A B_{:j}=\sum_k b_{kj} A_{:k} &&\text{column combination},\\
+ C_{i:}&=A_{i:}B=\sum_k a_{ik} B_{k:} &&\text{row combination},\\
+ C&=\sum_k A_{:k}B_{k:} &&\text{sum of outer products}.
+\end{align}
+Here a colon in an index takes the entire row or column. The outer-product formula sums matrices of size $m\times p$. For partitions with compatible inner block sizes, the same multiplication rule gives
+\[
+ \cv{A_{11}&A_{12}\\A_{21}&A_{22}}\cv{B_{11}&B_{12}\\B_{21}&B_{22}}
+ =
+ \cv{A_{11}B_{11}+A_{12}B_{21}&A_{11}B_{12}+A_{12}B_{22}\\
+     A_{21}B_{11}+A_{22}B_{21}&A_{21}B_{12}+A_{22}B_{22}} .
+\]
+The order of each block product matters. This formula groups terms of the same entry sum.
+
+\begin{worked}{Row, column and outer-product calculations}
+\begin{align*}
+ \cv{1&2&3\\2&5&2\\6&-3&1}\cv{x\\y\\z}
+ &=\cv{x+2y+3z\\2x+5y+2z\\6x-3y+z}
+ =x\cv{1\\2\\6}+y\cv{2\\5\\-3}+z\cv{3\\2\\1},\\
+ [x\ y\ z]\cv{1&2&3\\2&5&2\\6&-3&1}
+ &=x[1\ 2\ 3]+y[2\ 5\ 2]+z[6\ {-3}\ 1]\\
+ &=[x+2y+6z,\ 2x+5y-3z,\ 3x+2y+z].
+\end{align*}
+The same row rule yields $[1\ 2]\cv{2&3\\4&5}=[10\ 13]$. For two matrices,
+\[
+ \cv{1&2\\3&4}\cv{5&6\\7&8}=\cv{19&22\\43&50}.
+\]
+Its first column is $5(1,3)\T+7(2,4)\T$, and its second is $6(1,3)\T+8(2,4)\T$. Its rows are $[5\ 6]+2[7\ 8]$ and $3[5\ 6]+4[7\ 8]$. Taking the sum of the outer products $(1,3)\T[5\ 6]$ and $(2,4)\T[7\ 8]$ gives the same result.
+
+The outer product of $(2,3,4)\T$ and $[1\ 6]$ is
+\[
+ \cv{2\\3\\4}[1\ 6]=\cv{2&12\\3&18\\4&24}.
+\]
+For instance the whole product is
+\[
+ \cv{2&7\\3&8\\4&9}\cv{1&6\\0&0}
+ =\cv{2\\3\\4}[1\ 6]+\cv{7\\8\\9}[0\ 0]
+ =\cv{2&12\\3&18\\4&24}.
+\]
+Every column of $AB$ lies in $\Col(A)$ and every row of
+$AB$ lies in the row space of $B$, since the product forms
+the corresponding linear combinations. Another example is $\cv{2&5\\1&3}\cv{1\\2}=\cv{12\\7}$.
+\end{worked}
+
+\subsection{Algebra and composition}
+Multiplication is associative, so $(AB)C=A(BC)$. Both have $(i,j)$ entry $\sum_{k,\ell}a_{ik}b_{k\ell}c_{\ell j}$. It distributes over sums of compatible sizes, and $I_mA=A=AI_n$. Interchanging the factors can change the result or make the product undefined. For instance $\cv{1&2\\3&4}\cv{0&1\\1&0}$ interchanges columns, while $\cv{0&1\\1&0}\cv{1&2\\3&4}$ interchanges rows. In a composition $ABx$, $B$ acts first.
+
+\begin{worked}{Two quick checks}
+For $u=(1,2)\T$ and $v=(3,4)\T$, compute $v\T u$ and $uv\T$.
+\answer $v\T u=11$ is a scalar, while $uv\T=\cv{3&4\\6&8}$ is a matrix. Size checking distinguishes the two operations before any arithmetic.
+
+If $a_3=a_1+a_2$, which inputs give the same $Ax$ as $e_3$?
+\answer Because $a_1+a_2-a_3=0$, the line $e_3+t(1,1,-1)\T$ gives the same output for every $t$. This is the whole solution set if $a_1,a_2$ are independent.
+\end{worked}
+
+\section{Elimination, Inverses, and Triangular Factors}\label{sec:elim}
+
+\subsection{Gaussian elimination and back substitution}
+To solve $Ax=b$, eliminate unknowns in the lower equations using the earlier equations. The operations allowed on the augmented matrix $[A\mid b]$ are row interchange, multiplication of a row by a nonzero scalar, and addition of a multiple of one row to another. Each can be undone and so preserves the solution set. A \emph{pivot} is the entry used to eliminate the entries below it. In Gaussian elimination we leave the pivot at its original value and work forward. Back substitution starts with the last unknown and works upward.
+
+\begin{worked}{Three equations from the elimination lecture}
+\[
+ \begin{array}{rcl}
+  x+2y+z&=&2,\\
+  3x+8y+z&=&12,\\
+  4y+z&=&2.
+ \end{array}
+ \qquad
+ \left[\begin{array}{rrr|r}
+ 1&2&1&2\\3&8&1&12\\0&4&1&2
+ \end{array}\right]
+ \xrightarrow{R_2-3R_1}
+ \left[\begin{array}{rrr|r}
+ 1&2&1&2\\0&2&-2&6\\0&4&1&2
+ \end{array}\right].
+\]
+Subtract twice the new row 2 from row 3 to obtain
+\[
+ \left[\begin{array}{rrr|r}1&2&1&2\\0&2&-2&6\\0&0&5&-10\end{array}\right].
+\]
+The pivots are $1,2,5$. The last equation gives $z=-2$, the second gives $y=1$, and the first gives $x=2$. Substitution in the original system checks all three equations.
+\end{worked}
+When a candidate pivot is zero, seek a nonzero entry below it in that column and swap it up. In a rank-deficient system the active part of a column may be all zero. Then that column supplies no pivot, and elimination continues in later columns. A row $[0\ \cdots\ 0\mid c]$ with $c\ne0$ is a contradiction. A zero augmented row gives a redundant equation. Section~\ref{sec:subspaces} handles those cases without dividing by a zero pivot. In floating-point work, partial pivoting chooses a row with largest available absolute entry in the pivot column, keeping the multipliers bounded in magnitude by one at that step.
+
+\subsection{Elementary matrices and the order of operations}
+Let $e_i$ be column $i$ of $I$. For $i\ne j$ the matrix $E=I-\ell e_ie_j\T$ effects $R_i\leftarrow R_i-\ell R_j$ by left multiplication. The inverse is $I+\ell e_ie_j\T$, since $(e_ie_j\T)^2=0$. For the three-equation example,
+\[
+ E_{21}=\cv{1&0&0\\-3&1&0\\0&0&1},\qquad
+ E_{32}=\cv{1&0&0\\0&1&0\\0&-2&1},\qquad
+ U=E_{32}E_{21}A=\cv{1&2&1\\0&2&-2\\0&0&5}.
+\]
+The rightmost elementary factor performs the first change. In particular,
+\[
+ E_{21}^{-1}=\cv{1&0&0\\3&1&0\\0&0&1},\qquad
+ E_{21}^{-1}E_{21}=I,\qquad E_{32}E_{21}b=(2,6,-10)\T .
+\]
+A row swap is represented by swapping the same rows of the identity. With $P=\cv{0&1\\1&0}$,
+\[
+ P\cv{a&b\\c&d}=\cv{c&d\\a&b},\qquad
+ \cv{a&b\\c&d}P=\cv{b&a\\d&c}.
+\]
+A left factor acts on rows and a right factor acts on columns. More generally, for a matrix with columns $a_j$, multiplying by $(3,4,5)\T$ gives $3a_1+4a_2+5a_3$. A left row $[1\ 2\ 7]$ gives the first row plus twice the second plus seven times the third.
+
+\subsection{Inverses by Gauss--Jordan elimination}\label{sec:inverse}
+A square matrix is invertible if $A^{-1}A=AA^{-1}=I$. To find its inverse, the $j$th column must solve $A x=e_j$. Perform those $n$ solves together. Apply every row operation to the concatenated matrix $[A\mid I]$ until the left block is the identity. If $E$ is the product of elementary matrices, $EA=I$ and $EI=E$, so the right block is $A^{-1}$. \emph{Gauss--Jordan elimination} scales the pivots to one and eliminates entries above as well as below.
+
+For $A=\cv{1&3\\2&7}$ the two right-hand sides are $e_1$ and $e_2$. The whole calculation is
+\[
+ \left[\begin{array}{rr|rr}1&3&1&0\\2&7&0&1\end{array}\right]
+ \xrightarrow{R_2-2R_1}
+ \left[\begin{array}{rr|rr}1&3&1&0\\0&1&-2&1\end{array}\right]
+ \xrightarrow{R_1-3R_2}
+ \left[\begin{array}{rr|rr}1&0&7&-3\\0&1&-2&1\end{array}\right].
+\]
+Multiplying $\cv{7&-3\\-2&1}$ by $A$ in either order returns $I_2$. For $B=\cv{1&3\\2&6}$ we have $B(3,-1)\T=0$. If $B^{-1}$ existed we could multiply that equality by it and obtain $(3,-1)\T=0$. Hence $B$ is singular. Equivalently, $\Col(B)$ is a line and cannot include both columns of $I_2$.
+
+For square matrices, a left inverse already implies a two-sided inverse. Indeed $EA=I$ makes $Ax=0$ imply $x=0$. A linear map from an $n$-dimensional space to one of the same dimension with zero nullspace is onto. The analogous statement follows for right inverses, and rectangular examples in Section~\ref{sec:pinv} show why the dimension hypothesis matters. For products and transposes,
+\begin{equation}
+ (AB)^{-1}=B^{-1}A^{-1},\qquad (A\T)^{-1}=(A^{-1})\T.
+\end{equation}
+The first identity follows by canceling the adjacent inverse pairs, and the second by transposing $AA^{-1}=A^{-1}A=I$.
+
+\subsection{The factorization \texorpdfstring{$A=LU$}{A = LU}}
+When elimination needs no swaps and uses nonzero pivots, store each multiplier $\ell_{ij}$ of $R_i\leftarrow R_i-\ell_{ij}R_j$ at location $(i,j)$ of a unit lower triangular matrix $L$. Then $A=LU$, where $U$ is the upper triangular output. The elementary matrices multiply to $L^{-1}$. In three dimensions the elimination gives
+\[
+ E_{32}E_{31}E_{21}A=U
+ \quad\Longrightarrow\quad A=(E_{21}^{-1}E_{31}^{-1}E_{32}^{-1})U .
+\]
+For example, multipliers $\ell_{21}=2$, $\ell_{31}=0$, $\ell_{32}=5$ give
+\[
+ E_{32}E_{21}=
+ \cv{1&0&0\\0&1&0\\0&-5&1}
+ \cv{1&0&0\\-2&1&0\\0&0&1}
+ =\cv{1&0&0\\-2&1&0\\10&-5&1},
+ \quad
+ (E_{32}E_{21})^{-1}=\cv{1&0&0\\2&1&0\\0&5&1}.
+\]
+The multiplier storage is in the inverse product, which reverses the order. In the three-equation example $L=\cv{1&0&0\\3&1&0\\0&2&1}$. It reconstructs $A$ exactly.
+
+For the two-by-two matrix with multiplier four, separate the pivots into $D$ to obtain $A=L D U_0$,
+\[
+ \cv{2&1\\8&7}
+ =\cv{1&0\\4&1}\cv{2&1\\0&3}
+ =\cv{1&0\\4&1}\cv{2&0\\0&3}\cv{1&1/2\\0&1}.
+\]
+The diagonal of $U_0$ is one, and $U=D U_0$. Normalizing both triangular factors fixes the scale of the diagonal. When factorization without swaps exists with nonzero pivots, the unit-lower and upper factors are unique. In fact $L_2^{-1}L_1=U_2U_1^{-1}$ is simultaneously unit lower triangular and upper triangular, so it equals $I$.
+
+\subsection{Permutation matrices and \texorpdfstring{$PA=LU$}{PA = LU}}
+A permutation matrix has one $1$ per row and column. Every row order produces one of $n!$ matrices. In size three the six row-index lists are $(1,2,3)$, $(1,3,2)$, $(2,1,3)$, $(2,3,1)$, $(3,1,2)$, and $(3,2,1)$. Explicitly they are
+\[
+ \cv{1&0&0\\0&1&0\\0&0&1},\quad
+ \cv{1&0&0\\0&0&1\\0&1&0},\quad
+ \cv{0&1&0\\1&0&0\\0&0&1},\quad
+ \cv{0&1&0\\0&0&1\\1&0&0},\quad
+ \cv{0&0&1\\1&0&0\\0&1&0},\quad
+ \cv{0&0&1\\0&1&0\\1&0&0}.
+\]
+There are $24$ in size four. The matrices are closed under products, and $P\T P=I$, so $P^{-1}=P\T$. A single swap is its own inverse, while a general permutation can have $P^{-1}\ne P$.
+
+For nonsingular $A$, row pivoting yields $PA=LU$ for a permutation $P$ collecting the swaps. If a later step swaps two rows, the earlier multipliers for those two rows travel with them. The identity $PA=LU$ then holds with $L$ unit lower triangular. A solve with right-hand side $b$ uses $Ly=Pb$, then $Ux=y$. For example $\cv{0&1\\2&3}$ needs an initial swap for a nonzero first pivot. With $P=\cv{0&1\\1&0}$ the permuted matrix is already upper triangular, so $L=I$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm,font=\small]
+ \node[box] (a) {$A,\ b$};
+ \node[box,right=of a] (p) {$PA=LU$\\form $Pb$};
+ \node[box,right=of p] (l) {$Ly=Pb$\\forward substitution};
+ \node[box,right=of l] (u) {$Ux=y$\\back substitution};
+ \draw[flow] (a)--(p); \draw[flow] (p)--(l); \draw[flow] (l)--(u);
+\end{tikzpicture}
+\caption{Reuse one pivoted factorization for any number of right-hand sides. Each new $b$ needs a permutation and two triangular solves.}
+\end{figure}
+For a dense $n\times n$ matrix the trailing updates involve $\sum_{k=1}^{n-1}(n-k)^2=(n-1)n(2n-1)/6$ multiply-subtract pairs, roughly $n^3/3$. If multiplication and subtraction count separately, the leading cost is $2n^3/3$ arithmetic operations, plus a lower-order number of divisions. For $n=100$ the trailing sum is $328350$ pairs. A triangular solve takes order $n^2$ work. When solving one or several systems, factorization and substitutions usually avoid the extra work of finding every column of an explicit inverse.
+
+\subsection{Transpose and symmetry}
+For a real $m\times n$ matrix, $(A\T)_{ij}=A_{ji}$, $(AB)\T=B\T A\T$ and $(A\T)\T=A$. A symmetric matrix is square and satisfies $S\T=S$. For example,
+\[
+ S=\cv{3&1&7\\1&2&9\\7&9&4},\qquad
+ B=\cv{1&3\\2&3\\4&1},\qquad B\T=\cv{1&2&4\\3&3&1}.
+\]
+Both $B B\T$ and $B\T B$ are symmetric because transposition reverses each pair of factors. Their sizes and entries differ:
+\[
+ BB\T=\cv{10&11&7\\11&13&11\\7&11&17},\qquad
+ B\T B=\cv{21&13\\13&19}.
+\]
+The entry $(i,j)$ of $BB\T$ is the dot product of rows $i,j$ of $B$. In $B\T B$, it is the dot product of columns $i,j$. These Gram matrices will measure inner products and least-squares curvature.
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+The script uses exact rational arithmetic to demonstrate pivot selection, multiplier storage, and reconstruction on two small systems. The first example is the lecture system, and the second requires a row exchange.
+\begin{lstlisting}[style=labpython,caption={plu.py}]
+"""Exact partial-pivoting PLU for nonsingular square matrices."""
+
+from fractions import Fraction
+
+
+def identity(size):
+    return [[Fraction(i == j) for j in range(size)] for i in range(size)]
+
+
+def product(a, b):
+    columns = list(zip(*b))
+    return [
+        [sum(x * y for x, y in zip(row, col)) for col in columns]
+        for row in a
+    ]
+
+
+def plu(rows):
+    n = len(rows)
+    if not n or any(len(row) != n for row in rows):
+        raise ValueError("Expected a nonempty square matrix.")
+    u = [[Fraction(value) for value in row] for row in rows]
+    p, lower = identity(n), identity(n)
+    for j in range(n):
+        pivot = max(range(j, n), key=lambda i: abs(u[i][j]))
+        if u[pivot][j] == 0:
+            raise ValueError("The matrix is singular.")
+        if pivot != j:
+            u[j], u[pivot] = u[pivot], u[j]
+            p[j], p[pivot] = p[pivot], p[j]
+            lower[j][:j], lower[pivot][:j] = lower[pivot][:j], lower[j][:j]
+        for i in range(j + 1, n):
+            multiplier = u[i][j] / u[j][j]
+            lower[i][j] = multiplier
+            for k in range(j, n):
+                u[i][k] -= multiplier * u[j][k]
+    return p, lower, u
+
+
+if __name__ == "__main__":
+    for a in (
+        [[1, 2, 1], [3, 8, 1], [0, 4, 1]],
+        [[4, 1, 2], [2, 0, 5], [1, 9, 3]],
+    ):
+        p, lower, u = plu(a)
+        assert product(p, a) == product(lower, u)
+        for label, factor in (("P", p), ("L", lower), ("U", u)):
+            print(label)
+            for row in factor:
+                print(" ".join(str(value) for value in row))
+\end{lstlisting}
+
+\section{Subspaces, Rank, and the Complete Solution}
+\label{sec:subspaces}
+
+\subsection{Subspaces and closure}
+A vector space supplies vector addition, scalar multiplication, a zero,
+and additive inverses. In $\R^n$ the operations act coordinate by coordinate.
+For example $(3,2)\T$, $(0,0)\T$, and $(\pi,e)\T$ are vectors
+in $\R^2$. Appending a zero gives $(3,2,0)\T$ in $\R^3$.
+The real coordinates may be arbitrary numbers, including
+irrational ones.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=.81cm]
+ \draw[axisline] (-.5,0)--(4.1,0) node[right] {First coordinate};
+ \draw[axisline] (0,-.42)--(0,3.22) node[above] {Second coordinate};
+ \foreach \x in {1,2,3} \draw (\x,.05)--(\x,-.05) node[below,font=\scriptsize] {$\x$};
+ \foreach \y in {1,2} \draw (.043,\y)--(-.043,\y) node[left,font=\scriptsize] {$\y$};
+ \draw[arrow,blueplot] (0,0)--(3,2) node[right] {$(3,2)$};
+ \draw[arrow,redplot] (0,0)--(3.14159,2.71828) node[right] {$(\pi,e)$};
+ \fill (0,0) circle (1.55pt) node[below left] {$0$};
+\end{tikzpicture}
+\caption{A vector in $\R^2$ can be drawn as an arrow from the origin to the point with its two coordinates.}
+\end{figure}
+
+A nonempty subset $S$ of a vector space is a \emph{subspace} when
+\[
+u,v\in S,\quad c,d\in\R \quad\Longrightarrow\quad cu+dv\in S.
+\]
+Taking $c=d=0$ requires $0\in S$. Taking $c=-1$ and $d=0$ tests whether
+$-u$ is also present. The first quadrant passes the addition test and
+fails the negative-scalar test. For example $\frac14(3,2)\T$
+stays in the quadrant while $-5(3,2)\T=(-15,-10)\T$ leaves it.
+The line $y=x+1$ misses the origin, so it
+also fails. In $\R^2$ the subspaces are $\{0\}$, the lines through $0$,
+and all of $\R^2$. In $\R^3$ there are also planes through $0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.95cm]
+  \fill[blueplot!13] (0,0) rectangle (2,1.6);
+  \draw[axisline] (-1.1,0)--(2.24,0) node[right] {$x$};
+  \draw[axisline] (0,-.9)--(0,1.78) node[above] {$y$};
+  \draw[arrow,blueplot] (0,0)--(1.45,.9) node[above] {$v$};
+  \draw[arrow,redplot] (0,0)--(-.94,-.58) node[below] {$-\tfrac23v$};
+  \node[font=\small] at (.5,-1.28) {Quadrant};
+  \begin{scope}[shift={(5.5,0)}]
+    \filldraw[fill=blueplot!12,draw=navy] (-1.95,-.64)--(.72,-.64)--(1.85,.65)--(-.82,.65)--cycle;
+    \draw[guide] (-.95,.82)--(.68,-.96);
+    \draw[redplot,thick] (-.93,.8)--(-1.5,1.43) node[above] {$L$};
+    \draw[redplot,thick] (.68,-.96)--(.96,-1.26);
+    \fill (0,-.21) circle (1.8pt) node[above right] {$0$};
+    \node[navy] at (1.2,.28) {$P$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Negative scaling leaves the quadrant. For the depicted line and plane, $P\cap L=\{0\}$. Adding a nonzero vector in $P$ to a nonzero vector in $L$ generally leaves $P\cup L$.}
+\label{fig:closure}
+\end{figure}
+
+Both parent spaces contain every linear combination of two vectors from their
+intersection, so $S\cap T$ is always a subspace. The union $S\cup T$ is a
+subspace exactly when one space contains the other. If neither contains the
+other, take $s\in S\setminus T$, $t\in T\setminus S$. Membership of $s+t$
+in either space would imply membership of the missing summand there by
+subtraction. The different construction $S+T=\{s+t:s\in S,t\in T\}$
+is a subspace containing both.
+
+\subsection{Column space, nullspace, and consistency}
+For $A\in\R^{m\times n}$ with columns $a_j$,
+\[
+ \Col(A)=\Span\{a_1,\ldots,a_n\}=\{Ax:x\in\R^n\}\subseteq\R^m,
+ \qquad \Null(A)=\{x\in\R^n:Ax=0\}.
+\]
+Here $\Span$ denotes all linear combinations. Linearity
+$A(cu+dv)=cAu+dAv$ proves closure for both sets. The column space lists all
+possible right-hand sides. The nullspace lists the input directions that
+leave a right-hand side unchanged. In particular $Ax=b$ is solvable
+exactly when $b\in\Col(A)$.
+
+\begin{worked}{A plane of attainable right-hand sides}
+For
+\[
+ A=\cv{1&1&2\\2&1&3\\3&1&4\\4&1&5}
+\]
+we have $a_3=a_1+a_2$. The first two columns are independent because they
+are nonzero and neither is a multiple of the other. Thus $\Col(A)$ is
+the plane $\{s(1,2,3,4)\T+t(1,1,1,1)\T:s,t\in\R\}$ in $\R^4$.
+Equivalently $b$ is in this plane if $b_1-2b_2+b_3=0$ and
+$b_2-2b_3+b_4=0$. For $b=a_1$, one solution is $e_1$.
+Since
+\[
+ Ax=(x_1+x_3)a_1+(x_2+x_3)a_2,
+\]
+$\Null(A)=\Span\{(1,1,-1)\T\}$ in $\R^3$ and all solutions with
+$b=a_1$ are $e_1+t(1,1,-1)\T$. The homogeneous solution line
+passes through the origin. The line of solutions to $Ax=a_1$ is
+translated by $e_1$.
+\end{worked}
+
+The columns of $B=\cv{1&3\\2&3\\4&1}$ likewise span a plane, in this
+case in $\R^3$. A vector normal to both is $(10,-11,3)\T$ up to
+scale and sign. Thus a right-hand side belongs to this plane exactly when
+$10b_1-11b_2+3b_3=0$. This is a preview of
+Section~\ref{sec:orthogonal}.
+
+\subsection{Echelon form, pivot variables, and special solutions}
+Row operations give $R=EA$ for an invertible matrix $E$. Consequently
+$Ax=0$ and $Rx=0$ have the same solutions. A row echelon form has zero
+rows at the bottom, and each successive nonzero row begins farther
+right. For the \emph{reduced row echelon form} (RREF), the leading entry
+in each nonzero row is $1$ and the only nonzero entry of its column.
+Such a column is a pivot column. Corresponding unknowns are pivot
+variables. The other unknowns are free variables.
+The rank $r$ equals the number of pivots.
+
+\begin{worked}{Find the nullspace before solving a general system}
+For the matrix
+\[
+ A=\cv{1&2&2&2\\2&4&6&8\\3&6&8&10}
+ \longrightarrow U=\cv{1&2&2&2\\0&0&2&4\\0&0&0&0}
+ \longrightarrow R=\cv{1&2&0&-2\\0&0&1&2\\0&0&0&0},
+\]
+subtract $2$ and $3$ times row 1 from rows 2 and 3, respectively.
+Then subtract the new row 2 from row 3. The all-zero second column below
+the first pivot moves the next pivot to column 3. In $U$, divide row 2
+by $2$ and subtract twice that row from row 1 to get $R$.
+Then $Rx=0$ gives $x_1=-2x_2+2x_4$ and $x_3=-2x_4$.
+Setting $(x_2,x_4)=(1,0)$ and $(0,1)$ in turn gives the two
+\emph{special solutions}:
+\[
+ \Null(A)=\Span\left\{\cv{-2\\1\\0\\0},\ \cv{2\\0\\-2\\1}\right\}.
+\]
+Choosing free variables reproduces every solution and proves these
+special vectors are independent, since their free coordinates are the
+standard coordinate vectors.
+\end{worked}
+
+If pivot columns are grouped first and free columns last, the forms
+behind this computation are
+\[
+ R_{\text{grouped}}=\cv{I_r&F\\0&0},\qquad
+ N_{\text{grouped}}=\cv{-F\\ I_{n-r}},\qquad
+ R_{\text{grouped}}N_{\text{grouped}}=0.
+\]
+The columns of $N_{\text{grouped}}$ form a nullspace basis. Return the
+rows of this basis to the original coordinate order after grouping.
+In the example, the order was $(1,3,2,4)$ and
+$F=\cv{2&-2\\0&2}$. If $A$ is
+$\cv{1&2&3\\2&4&6\\2&6&8\\2&8&10}$, elimination produces
+\[
+ U=\cv{1&2&3\\0&2&2\\0&0&0\\0&0&0},
+ \qquad R=\cv{1&0&1\\0&1&1\\0&0&0\\0&0&0}.
+\]
+Here the second pivot requires a row exchange. The third column is a sum
+of the first two and the only special solution is $(-1,-1,1)\T$.
+
+\subsection{The complete solution and the four rank cases}
+Apply row operations to $[A\mid b]$ at the same time. For the $3\times4$
+example, the echelon system is
+\[
+ \left[\begin{array}{rrrr|l}
+ 1&2&2&2&b_1\\0&0&2&4&b_2-2b_1\\0&0&0&0&b_3-b_2-b_1
+ \end{array}\right].
+\]
+The last row requires $b_3=b_1+b_2$. Every dependency among the rows of
+$A$ must also hold among the corresponding entries of $b$. In general,
+$\rank([A\mid b])=\rank(A)$ is another way to test consistency.
+
+\begin{worked}{Solve the same system with $b=(1,5,6)\T$}
+The right-hand side satisfies $6=1+5$. Set $x_2=x_4=0$ and solve
+$2x_3=3$, $x_1+2x_3=1$. This gives
+\[
+ x_p=\cv{-2\\0\\3/2\\0},\qquad
+ x=x_p+c\cv{-2\\1\\0\\0}+d\cv{2\\0\\-2\\1}.
+\]
+Every vector on this translated two-dimensional plane in $\R^4$
+solves $Ax=b$. Conversely $Ax=Ax_p$ implies $A(x-x_p)=0$,
+so the plane contains every solution.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \filldraw[fill=blueplot!10,draw=blueplot] (-2,-.5)--(1.4,-.5)--(2.35,.55)--(-1.05,.55)--cycle;
+  \filldraw[fill=greenplot!11,draw=greenplot] (-.95,1.18)--(2.45,1.18)--(3.4,2.23)--(0,2.23)--cycle;
+  \coordinate (origin) at (0,0);
+  \coordinate (part) at (1.05,1.68);
+  \fill (origin) circle (1.6pt) node[below left] {$0$};
+  \draw[arrow,redplot] (origin)--(part) node[pos=.53,right] {$x_p$};
+  \fill (part) circle (1.6pt);
+  \node[navy] at (-1.14,.08) {$\Null(A)$};
+  \node[greenplot!85!black] at (2.1,1.91) {$x_p+\Null(A)$};
+\end{tikzpicture}
+\caption{A consistent system has one solution set obtained by translating its nullspace. The planes diagram represents the two-dimensional solution sets schematically.}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Rank & Grouped RREF & Number of real solutions to $Ax=b$\\
+\midrule
+$r=m=n$ & $I$ & One for every $b$\\
+$r=n<m$ & $\cv{I\\0}$ & One if consistent, zero otherwise\\
+$r=m<n$ & $\cv{I&F}$ & Infinitely many for every $b$\\
+$r<m,\ r<n$ & $\cv{I&F\\0&0}$ & Infinitely many if consistent, zero otherwise\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Full column rank means the nullspace is zero. Full row rank means every
+right-hand side is attainable. When $m<n$, there are at least $n-m$
+free variables. Over a finite field with $q$ elements a consistent
+system has $q^{n-r}$ solutions. Over $\R$ or $\C$, even one free
+variable gives infinitely many choices.
+Concrete examples for the first three rows of the table are
+\[
+ \cv{1&2\\3&1}\to I_2,\quad
+ \cv{1&3\\2&1\\6&1\\5&1}\to\cv{I_2\\0_{2\times2}},\quad
+ \cv{1&2&6&5\\3&1&1&1}
+ \to\cv{1&0&-4/5&-3/5\\0&1&17/5&14/5}.
+\]
+The rank-$2$ system in the worked example has $r<m$ and $r<n$.
+
+\subsection{Independence, bases, and dimension}
+A list $v_1,\ldots,v_k$ is independent if
+$\sum_j c_jv_j=0$ implies every $c_j=0$. Stacking these vectors
+as columns gives the equivalent tests $\Null(A)=\{0\}$ and
+$\rank(A)=k$. A zero vector is a dependent list by itself.
+Two nonzero vectors are dependent exactly when they are collinear.
+Any three vectors in $\R^2$ are dependent. For example,
+\[
+ \cv{2&1&5/2\\1&2&-1}\cv{-2\\3/2\\1}=0 .
+\]
+A basis of a space is an independent spanning list. Spanning provides
+a representation of every vector, and independence makes the coefficients
+unique. The standard basis of $\R^n$ is $e_1,\ldots,e_n$.
+Any $n$ columns of an invertible $n\times n$ matrix also form a basis of
+$\R^n$.
+
+If $w_1,\ldots,w_k$ span $S$, an independent list in $S$ has length
+at most $k$. Indeed, write the list in terms of the $w_j$.
+If there were more than $k$ vectors, their $k$-component coefficient
+columns would have a nonzero null combination, also giving a dependence
+in $S$. Applying the bound in both directions proves that all bases
+have the same length, the \emph{dimension}. The empty list is a basis
+of $\{0\}$.
+
+\begin{worked}{Check a proposed basis in $\R^3$}
+The three vectors $v_1=(1,1,2)\T$, $v_2=(2,2,5)\T$,
+$v_3=(3,3,8)\T$ satisfy $v_1-2v_2+v_3=0$. Their first and second
+coordinates are also equal, so their span lies in a plane. The first
+two are independent, since $5\ne 2\cdot2$. Replacing $v_3$ with
+$e_2$ gives a basis. Subtracting the first coordinate from the second
+shows the coefficient of $e_2$ is zero in any dependence. Then the other
+two coefficients vanish by independence.
+\end{worked}
+
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+This script performs Gauss--Jordan elimination with exact fractions.
+It reads the pivot columns and calculates one special solution per
+free variable. The printed pivot numbers start at one.
+\begin{lstlisting}[style=labpython,caption={rref.py}]
+"""Find the reduced echelon form and nullspace basis exactly."""
+
+from fractions import Fraction
+
+
+def rref(rows):
+    width = len(rows[0]) if rows else 0
+    if not width or any(len(row) != width for row in rows):
+        raise ValueError("Expected a nonempty rectangular matrix.")
+    r = [[Fraction(value) for value in row] for row in rows]
+    pivots = []
+    for j in range(width):
+        k = len(pivots)
+        pivot = next((i for i in range(k, len(r)) if r[i][j]), None)
+        if pivot is None:
+            continue
+        r[k], r[pivot] = r[pivot], r[k]
+        scale = r[k][j]
+        r[k] = [value / scale for value in r[k]]
+        for i, row in enumerate(r):
+            if i != k and row[j]:
+                r[i] = [x - row[j] * y for x, y in zip(row, r[k])]
+        pivots.append(j)
+    return r, pivots
+
+
+def special_solutions(r, pivots):
+    width = len(r[0])
+    free = [j for j in range(width) if j not in pivots]
+    basis = []
+    for j in free:
+        x = [Fraction(0)] * width
+        x[j] = Fraction(1)
+        for i, p in enumerate(pivots):
+            x[p] = -r[i][j]
+        basis.append(x)
+    return basis
+
+
+if __name__ == "__main__":
+    a = [[1, 2, 2, 2], [2, 4, 6, 8], [3, 6, 8, 10]]
+    r, pivots = rref(a)
+    basis = special_solutions(r, pivots)
+    assert pivots == [0, 2]
+    for x in basis:
+        assert all(sum(aij * xj for aij, xj in zip(row, x)) == 0 for row in a)
+    print("Pivot columns with one-based indices:", [j + 1 for j in pivots])
+    for label, vectors in (("R", r), ("Special solutions", basis)):
+        print(label)
+        for vector in vectors:
+            print(" ".join(str(value) for value in vector))
+\end{lstlisting}
+
+\section{The Four Fundamental Subspaces}
+\label{sec:fourspaces}
+
+\subsection{Dimensions and bases}
+For $A\in\R^{m\times n}$, two spaces live in the input space $\R^n$
+and two in the output space $\R^m$. Identify each row with its transpose
+as a vector in $\R^n$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l c X@{}}
+\toprule
+Space & Ambient & Dimension & How to obtain a basis\\
+\midrule
+$\Col(A)$ & $\R^m$ & $r$ & Pivot columns of the original $A$\\
+$\Null(A)$ & $\R^n$ & $n-r$ & Special solutions of $Rx=0$\\
+$\Col(A\T)$ & $\R^n$ & $r$ & Transposes of the nonzero rows of $R$\\
+$\Null(A\T)$ & $\R^m$ & $m-r$ & Special solutions of $A\T y=0$, or row combinations producing zero\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For $R=EA$, every column dependency of $A$ is also a dependency of
+$R$, and vice versa, because $E$ is invertible. Thus the original
+pivot columns form a basis for $\Col(A)$. The actual pivot columns of
+$R$ generally span a different space, $\Col(R)=E\Col(A)$.
+Row operations replace rows by linear combinations of the old rows
+and are reversible, so the row space stays the same. The nonzero rows
+of $R$ are independent because their pivot coordinates distinguish
+them. Both the column rank and the row rank therefore equal $r$.
+This gives $\rank(A\T)=r$ and the nullity $m-r$ for $A\T$.
+
+To obtain the left nullspace while row reducing, apply the same row
+operations to the identity and record them as $E$.
+\[
+ [A\mid I_m]\longrightarrow [R\mid E],\qquad EA=R.
+\]
+The last $m-r$ rows of $E$ produce the zero rows of $R$, so their
+transposes solve $A\T y=0$. These rows are independent as rows of an
+invertible $E$ and there are exactly $m-r$ of them.
+When $A$ is square and invertible, this construction gives $R=I$ and
+$E=A^{-1}$.
+
+\begin{worked}{Compute all four bases from one elimination}
+For
+\[
+ A=\cv{1&2&3&1\\1&1&2&1\\1&2&3&1},
+ \qquad E=\cv{-1&2&0\\1&-1&0\\-1&0&1},\qquad
+ R=EA=\cv{1&0&1&1\\0&1&1&0\\0&0&0&0},
+\]
+the dimensions are $2$, $2$, $2$, and $1$, respectively.
+Explicit bases are
+\[
+\begin{aligned}
+ \Col(A)&=\Span\left\{\cv{1\\1\\1},\cv{2\\1\\2}\right\},&
+ \Null(A)&=\Span\left\{\cv{-1\\-1\\1\\0},\cv{-1\\0\\0\\1}\right\},\\
+ \Col(A\T)&=\Span\left\{\cv{1\\0\\1\\1},\cv{0\\1\\1\\0}\right\},&
+ \Null(A\T)&=\Span\left\{\cv{-1\\0\\1}\right\}.
+\end{aligned}
+\]
+The third column equals the sum of the first two and the fourth
+equals the first. An alternative column basis uses the first column
+and the third, since the second equals their difference. Consistency
+of $Ax=b$ is equivalent to $b_1=b_3$, which comes from the last row
+of $E$. Notice how $(-1,0,1)\T$ expresses the relation between rows
+1 and 3.
+\end{worked}
+
+\subsection{Matrix spaces and the dimension of a sum}
+The space $M_{m,n}$ of real $m\times n$ matrices has dimension $mn$,
+with standard basis $E_{ij}$ containing a single $1$ at $(i,j)$.
+Its operations are matrix addition and multiplication by a scalar.
+In $M_{3,3}$, let $S$ be the symmetric matrices and $U$ the upper
+triangular ones. Both have dimension $6$. The symmetric basis consists
+of $E_{ii}$ and $E_{ij}+E_{ji}$ for $i<j$. The triangular basis
+consists of $E_{ij}$ for $i\le j$. Their intersection consists of
+diagonal matrices. For example
+\[
+ \cv{1&0&0\\0&0&0\\0&0&0},\qquad
+ \cv{0&0&0\\0&3&0\\0&0&0},\qquad
+ \cv{0&0&0\\0&0&0\\0&0&7}
+\]
+form a basis of $S\cap U$. Their sum space equals $M_{3,3}$.
+To decompose $A$, copy its strictly lower entries into a symmetric
+matrix $B$ by reflection about the diagonal and use zeros on its
+diagonal. Then $A-B$ is upper triangular. The decomposition allows
+diagonal entries to be transferred between the two summands.
+
+For arbitrary finite-dimensional subspaces,
+\[
+ \dim(S+U)=\dim S+\dim U-\dim(S\cap U).
+\]
+Take a basis of the intersection and extend it separately to a basis of
+each space by adding independent vectors. The combined list counts the
+intersection basis once. It spans the sum. In any dependence, the
+combination of the extra vectors from $S$ belongs to $U$ and hence to
+the intersection, forcing their coefficients to vanish. The same argument
+applies to the extra vectors from $U$ and then to the intersection basis.
+
+A space can also consist of functions. The twice differentiable
+solutions of $y''+y=0$ form a subspace with basis $\cos t,\sin t$.
+The combination $y(0)\cos t+y'(0)\sin t$ matches both initial values.
+For the difference $z$ between $y$ and that combination,
+$(z^2+z'^2)'=2z'(z+z'')=0$, so zero initial values imply $z=0$.
+The evaluation at $0$ of the function and its derivative proves
+independence. In $\R^4$ the constraint $\sum_i x_i=0$ defines the
+nullspace of $\cv{1&1&1&1}$, with basis
+\[
+ \cv{-1\\1\\0\\0},\qquad\cv{-1\\0\\1\\0},\qquad\cv{-1\\0\\0\\1}.
+\]
+Its dimension is $3$. The set of exactly rank-$4$ matrices in
+$M_{5,17}$ is smaller than the whole $85$-dimensional space and
+fails the subspace test since it excludes the zero matrix.
+
+\subsection{Rank one and rank factorization}
+A nonzero outer product $uv\T$ has rank one because each column is a
+multiple of $u$ and at least one multiple is nonzero. Conversely, choose
+a nonzero column $u$ of a rank-one matrix and record the scalar
+multipliers of all its columns in $v\T$. For example,
+\[
+ \cv{1&4&5\\2&8&10}=\cv{1\\2}\cv{1&4&5}.
+\]
+For rank $r$, the matrix $C$ of the original pivot columns has
+independent columns, and the unique coefficients of each column give
+a factorization $A=CH$ with $H\in\R^{r\times n}$. At the pivot
+columns of $H$ one finds $I_r$. Thus its rows are independent and
+\[
+ A=\sum_{i=1}^r C_{:i}H_{i:}.
+\]
+The matrix is obtained as a sum of $r$ rank-one matrices, built
+from bases of its column and row spaces. Fewer terms cannot suffice
+because the column space of a sum of $k$ outer products has dimension
+at most $k$.
+
+\subsection{Worked problems on rank and consistency}
+\begin{worked}{Rank of two block matrices}
+Let $U\in\R^{5\times3}$ have three independent columns. Then
+\[
+ B=\cv{U\\2U}\in\R^{10\times3},\qquad
+ C=\cv{U&U\\ U&0}\in\R^{10\times6}.
+\]
+Subtract twice the top block row of $B$ from the bottom, giving
+$\cv{U\\0}$ and rank $3$. Use the bottom block row of $C$ to
+eliminate the top left block, giving $\cv{0&U\\ U&0}$, then
+exchange the two block rows to get $\diag(U,U)$. Thus $C$ has
+rank $6$ and $\dim\Null(C\T)=10-6=4$.
+\end{worked}
+
+\begin{worked}{Build a matrix with a specified solution set}
+Let the target solution set for $b=(2,4,2)\T$ be
+$(2,0,0)\T+s(1,1,0)\T+t(0,0,1)\T$. The particular solution
+fixes $2a_1=b$. The two null vectors force $a_2=-a_1$ and
+$a_3=0$. Thus
+\[
+ A=\cv{1&-1&0\\2&-2&0\\1&-1&0}.
+\]
+This matrix has rank $1$, so the two specified directions exhaust
+its nullspace. For any new $b$, the system is consistent precisely
+when $b$ is a multiple of $(1,2,1)\T$.
+\end{worked}
+
+\begin{worked}{Use an invertible left factor without expanding}
+Let
+\[
+ B=CR,\qquad C=\cv{1&1&0\\0&1&0\\1&0&1},\qquad
+ R=\cv{1&0&-1&2\\0&1&1&-1\\0&0&0&0}.
+\]
+The invertibility of $C$ gives $\Null(B)=\Null(R)$. In $Rx=0$,
+$x_1=x_3-2x_4$, $x_2=-x_3+x_4$, so a basis is
+$(1,-1,1,0)\T$, $(-2,1,0,1)\T$. For $Bx=(1,0,1)\T$, the first
+column of $C$ equals the right-hand side. The equivalent equation
+$Rx=e_1$ has particular solution $(1,0,0,0)\T$. Adding the two null
+directions gives the general solution.
+\end{worked}
+
+Three short checks distinguish related statements.
+\begin{enumerate}
+ \item $B^2=0$ can hold for $B\ne0$, as with
+   $B=\cv{0&1\\0&0}$. Its output lies in its nullspace.
+ \item A square matrix with independent columns has full row rank
+   too, so $Ax=b$ has exactly one solution for each $b$.
+ \item Invertible matrices of the same order have identical four
+   subspaces. For instance $I_6$ and $\diag(2,1,1,1,1,1)$ share
+   all four but one is no scalar multiple of the other.
+\end{enumerate}
+If $v=(1,2,3)\T$ were both a row of $A$ (identified with its
+transpose) and in $\Null(A)$, the entry of $Av$ for that row would
+be $v\T v=14>0$. The same principle applies to a linear combination
+of rows and leads to the orthogonality theorem in
+Section~\ref{sec:orthogonal}.
+
+\section{Graphs, Networks, and Kirchhoff's Laws}
+\label{sec:networks}
+
+\subsection{Incidence matrices and node potentials}
+A graph has nodes and edges. A path follows edges from one node to another.
+Orientation assigns a tail and a head to each edge. Assign it freely
+when using the graph to model a network with signed edge flows.
+For $n$ nodes and $m$ edges, an edge-by-node incidence matrix $A$
+has a $-1$ at the tail and a $+1$ at the head in each row. If $x$
+lists node potentials, $(Ax)_e$ is the head potential minus the tail
+potential for edge $e$.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=1.05cm]
+ \node[vertex] (n1) at (0,1.7) {$1$};
+ \node[vertex] (n2) at (-1.3,0) {$2$};
+ \node[vertex] (n3) at (2.1,0) {$3$};
+ \node[vertex] (n4) at (4.1,1.35) {$4$};
+ \draw[flow] (n1)--(n2) node[midway,left] {$e_1$};
+ \draw[flow] (n2)--(n3) node[midway,below] {$e_2$};
+ \draw[arrow,violetplot] (n1)--(n3) node[pos=.57,above right=1pt] {$e_3$};
+ \draw[flow] (n1)--(n4) node[midway,above] {$e_4$};
+ \draw[arrow,violetplot] (n3)--(n4) node[midway,below right] {$e_5$};
+\end{tikzpicture}
+\caption{Four-node network with five oriented edges. The blue edges form a spanning tree. Adding either violet edge produces one independent cycle.}
+\label{fig:network}
+\end{figure}
+
+For Figure~\ref{fig:network},
+\[
+ A=\cv{-1&1&0&0\\0&-1&1&0\\-1&0&1&0\\-1&0&0&1\\0&0&-1&1},
+ \qquad
+ Ax=\cv{x_2-x_1\\x_3-x_2\\x_3-x_1\\x_4-x_1\\x_4-x_3}.
+\]
+The condition $Ax=0$ equates the potentials at the ends of every
+edge. They are therefore constant on each connected component. The
+example is connected and $\Null(A)=\Span\{\mathbf{1}\}$ with
+$\mathbf{1}=(1,1,1,1)\T$. More generally, if there are $c$ connected
+components, the $c$ indicator vectors of their node sets form a basis
+for $\Null(A)$, giving $r=n-c$.
+
+One interpretation is that each vertex stands for a person and each
+edge a direct acquaintance. The shortest-path distance counts the
+fewest edges needed to connect two vertices. A long-range edge can
+drastically shorten paths even when most edges stay local. This
+explains how short average path lengths can arise in a large graph
+of local groups. For example, an $n$-node chain has distance $n-1$
+between its endpoints, and adding one edge between them gives
+distance $1$ for that pair.
+
+\subsection{Cycle space and current balance}
+Multiplication by $A\T$ sums edge flows with signs at each node.
+The conservation law for a circulation with no external input is
+$A\T y=0$, Kirchhoff's current law. Explicitly the example gives
+\[
+ \cv{-1&0&-1&-1&0\\1&-1&0&0&0\\0&1&1&0&-1\\0&0&0&1&1}
+ \cv{y_1\\ y_2\\y_3\\y_4\\y_5}=
+ \cv{-y_1-y_3-y_4\\y_1-y_2\\y_2+y_3-y_5\\y_4+y_5}=0.
+\]
+One signed cycle follows $1\to2\to3\to1$ and another follows
+$1\to3\to4\to1$. Their signed edge vectors, with negative signs
+for edges traversed backward, are
+\[
+ z_1=\cv{1\\1\\-1\\0\\0},\qquad z_2=\cv{0\\0\\1\\-1\\1}.
+\]
+They both solve $A\T y=0$. They are independent and the nullity
+of $A\T$ is $5-3=2$, so they span all circulations. Because
+$z_i\T Ax=0$, the signed sum of potential differences around
+each closed path vanishes. This is Kirchhoff's voltage law and can
+also be seen by telescoping the potential differences.
+
+A spanning tree connects all $n$ nodes of a connected graph using
+$n-1$ edges with no cycles. Each other edge, together with the unique
+tree path between its ends, gives a cycle. The resulting $m-n+1$
+signed vectors are independent since each contains its own non-tree
+edge and no other one. They span by the dimension count
+$\dim\Null(A\T)=m-n+1$. The displayed basis is also valid even though
+its second cycle was chosen as the right triangular face.
+For a general graph the same reasoning uses a spanning tree within
+each component and gives $\dim\Null(A\T)=m-n+c$.
+For a connected planar drawing, the number of bounded faces equals
+$m-n+1$. The relation $n-m+\text{bounded faces}=1$ is Euler's
+formula with the exterior face counted separately. For a graph drawn
+with crossings, the cycle rank $m-n+c$ still holds.
+
+\subsection{Ohm's law, graph Laplacians, and grounding}
+Let $C=\diag(c_1,\ldots,c_m)$ contain positive conductances, with
+$c_e=1/R_e$ for a resistor of resistance $R_e$.
+Use $e=Ax$ for the differences and $y=Ce$ for the signed quantities
+in the matrix equations. If physical current is positive in the drawn
+arrow direction, it flows from high to low voltage, so that current
+is $-y$. With $f$ the vector of externally injected currents,
+current balance is $A\T y=f$. Combining the three steps gives
+\[
+ e=Ax,\qquad y=Ce,\qquad A\T y=f,\qquad Lx=f,\quad L=A\T C A .
+\]
+The matrix $L$ is the weighted graph Laplacian. Its diagonal is the
+sum of incident conductances and its off-diagonal entries are signed
+negatives of conductances between different nodes. Its energy identity
+\[
+ x\T Lx=(Ax)\T C(Ax)=\sum_{\{j,k\}=e} c_e(x_k-x_j)^2
+\]
+implies $\Null(L)=\Null(A)$. A solution requires total injection
+zero on each component. For a connected graph, $L$ is symmetric
+of rank $n-1$, so this criterion is sufficient. Adding a constant
+to the potentials leaves all differences unchanged. Ground one
+node in each component by setting its voltage to zero, and solve the
+reduced system on the remaining nodes. The energy identity makes the
+reduced matrix positive definite, as defined in Section~\ref{sec:spd}.
+
+\begin{worked}{Solve the four-node network with unit conductances}
+Set $c_e=1$, fix $x_1=0$, and take $f=(-1,0,0,1)\T$.
+Then
+\[
+ L=\cv{3&-1&-1&-1\\-1&2&-1&0\\-1&-1&3&-1\\-1&0&-1&2},
+ \qquad
+ \cv{2&-1&0\\-1&3&-1\\0&-1&2}\cv{x_2\\x_3\\x_4}=\cv{0\\0\\1}.
+\]
+The first two reduced equations give $x_2=x_3/2$ and
+$x_4=5x_3/2$. The third gives $x_3=1/4$. Thus
+\[
+ x=\tfrac18\cv{0\\1\\2\\5},\qquad y=Ax=\tfrac18\cv{1\\1\\2\\5\\3}.
+\]
+The original first equation then follows from zero total injection.
+\end{worked}
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+This script constructs the incidence matrix from the directed edge
+list, solves the grounded system, and checks the original current
+balance.
+\begin{lstlisting}[style=labpython,caption={network.py}]
+"""Solve the four-node resistor network (requires NumPy)."""
+
+import numpy as np
+
+edges = [(1, 2), (2, 3), (1, 3), (1, 4), (3, 4)]
+incidence = np.zeros((len(edges), 4))
+for j, (tail, head) in enumerate(edges):
+    incidence[j, tail - 1] = -1
+    incidence[j, head - 1] = 1
+
+conductance = np.ones(len(edges))
+injection = np.array([-1.0, 0.0, 0.0, 1.0])
+laplacian = incidence.T @ (conductance[:, None] * incidence)
+
+potential = np.zeros(4)
+potential[1:] = np.linalg.solve(laplacian[1:, 1:], injection[1:])
+rise = incidence @ potential
+signed_flow = conductance * rise
+
+cycles = np.array([[1, 1, -1, 0, 0], [0, 0, 1, -1, 1]]).T
+np.testing.assert_allclose(incidence.T @ cycles, np.zeros((4, 2)))
+np.testing.assert_allclose(incidence.T @ signed_flow, injection, atol=1e-14)
+np.testing.assert_allclose(potential, np.array([0, 1, 2, 5]) / 8)
+
+print("Grounded potentials:", potential)
+print("Signed quantities y:", signed_flow)
+\end{lstlisting}
+
+\section{Orthogonality and Projection}
+\label{sec:orthogonal}
+
+\subsection{Dot products, length, and complementary spaces}
+For $x,y\in\R^n$ the dot product is
+$\ip{x}{y}=x\T y=\sum_i x_i y_i$. The Euclidean length is
+$\norm{x}=(x\T x)^{1/2}$ and $x\perp y$ means $x\T y=0$.
+Expanding the squared length gives
+\[
+ \norm{x+y}^2=\norm{x}^2+2x\T y+\norm{y}^2,
+\]
+so Pythagoras is equivalent to orthogonality. For
+$x=(1,2,3)\T$, $y=(2,-1,0)\T$, the dot product is $2-2=0$,
+the squares of the lengths are $14$ and $5$, and
+$x+y=(3,1,3)\T$ has squared length $19$.
+For $y\ne0$, the inequality $\norm{x-t y}^2\ge0$ with
+$t=x\T y/(y\T y)$ yields
+$\abs{x\T y}\le \norm{x}\norm{y}$ (Cauchy--Schwarz).
+Thus the cosine of the angle between nonzero vectors is
+$x\T y/(\norm{x}\norm{y})$.
+
+For $S\subseteq\R^n$ a subspace, $S^\perp$ contains exactly the
+vectors orthogonal to every vector in $S$. To be orthogonal to the
+row space of $A$, a vector $x$ must satisfy $\operatorname{row}_i(A)x=0$
+for each row. These equations are exactly $Ax=0$. Applying the same
+argument to $A\T$ gives the second complement:
+\[
+ \Null(A)=\Col(A\T)^\perp,\qquad
+ \Null(A\T)=\Col(A)^\perp.
+\]
+An intersection $S\cap S^\perp$ contains only $0$ because a vector
+orthogonal to itself has length zero. The dimension counts in
+Section~\ref{sec:fourspaces} then prove both orthogonal direct sums:
+\[
+ \R^n=\Col(A\T)\oplus\Null(A),\qquad
+ \R^m=\Col(A)\oplus\Null(A\T).
+\]
+The symbol $\oplus$ here means every vector in the ambient space
+splits uniquely into a sum of one vector from each of the two
+orthogonal spaces. The criterion $Ax=b$ is solvable exactly when
+$b\perp\Null(A\T)$ follows at once.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[row/.style={box,minimum width=45mm,minimum height=10mm},
+                    every node/.style={font=\small}]
+ \node at (0,1.08) {Input $\R^n$};
+ \node at (7.65,1.08) {Output $\R^m$};
+ \node[row] (row) at (0,0) {$\Col(A\T)$ \quad $r$};
+ \node[row] (col) at (7.65,0) {$\Col(A)$ \quad $r$};
+ \node[row] (null) at (0,-1.35) {$\Null(A)$ \quad $n-r$};
+ \node[row] (left) at (7.65,-1.35) {$\Null(A\T)$ \quad $m-r$};
+ \draw[flow] (row)--(col) node[midway,above] {$A$};
+ \draw[gray!75] (row)--(null) node[midway,fill=white] {$\perp$};
+ \draw[gray!75] (col)--(left) node[midway,fill=white] {$\perp$};
+ \draw[arrow,redplot] (null.east)--(4.84,-1.35) node[right] {$0$};
+\end{tikzpicture}
+\caption{Each side is the orthogonal direct sum of its two subspaces. The map $A$ is one-to-one on the row space and maps it onto the column space.}
+\label{fig:four-subspaces}
+\end{figure}
+
+For example,
+$A=\cv{1&2&5\\2&4&10}$ has row space the line along $(1,2,5)\T$.
+Its nullspace $x_1+2x_2+5x_3=0$ is a plane with basis
+$(-2,1,0)\T$, $(-5,0,1)\T$. An arbitrary input splits into one
+point on the line and one in the plane. The plane component has
+no effect on $Ax$.
+
+\subsection{The Gram matrix \texorpdfstring{$A\T A$}{A transpose A}}
+$A\T A$ is symmetric, and its $(i,j)$ entry is the dot product
+of columns $a_i,a_j$. If $Ax=0$, then $A\T Ax=0$. If
+$A\T Ax=0$, then
+\[
+ 0=x\T A\T A x=(Ax)\T(Ax)=\norm{Ax}^2
+ \quad\Longrightarrow\quad Ax=0.
+\]
+Thus $\Null(A\T A)=\Null(A)$, so $A\T A$ is invertible exactly when
+the columns of $A$ are independent. In the two examples
+\[
+ \cv{1&1\\1&2\\1&5}\quad\leadsto\quad
+ \cv{3&8\\8&30},
+ \qquad
+ \cv{1&3\\1&3\\1&3}\quad\leadsto\quad
+ \cv{3&9\\9&27},
+\]
+the first Gram matrix has determinant $26$, while the second has a
+one-dimensional nullspace because its second column is three times its first.
+Exchanging the first two rows of the first $A$ preserves its Gram
+matrix since a row permutation is orthogonal. For the displayed
+ordering, the exact system is solvable precisely when
+$3b_1-4b_2+b_3=0$, since $(3,-4,1)\T$ is orthogonal to both
+columns. When measurements are inconsistent, selecting only two
+equations may fit those two data exactly. Least squares instead
+uses all three residuals to estimate the two coefficients.
+
+\subsection{Closest point on a line}
+Project $b$ onto the line spanned by $a\ne0$ by writing $p=a\hat x$
+and making $e=b-p$ perpendicular to $a$. The single condition
+$a\T(b-a\hat x)=0$ gives
+\[
+ \hat x=\frac{a\T b}{a\T a},\qquad
+ p=\frac{aa\T}{a\T a}b,\qquad P=\frac{aa\T}{a\T a}.
+\]
+$P$ has rank one, range $\Span\{a\}$, and nullspace $a^\perp$.
+It fixes $a$, so all its outputs are unchanged by a second application.
+For $a=(4,-3)\T$, the matrix is
+$P=\frac1{25}\cv{16&-12\\-12&9}$.
+If $b$ is already perpendicular to $a$, the closest point is $0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+ \coordinate (O) at (0,0);
+ \coordinate (P) at (3,1);
+ \coordinate (B) at (2.35,2.95);
+ \draw[thin,navy!65] (-1.55,-.5167)--(5.05,1.6833)
+   node[right] {$\Span\{a\}$};
+ \draw[arrow,blueplot] (O)--(P) node[pos=.7,below] {$p$};
+ \draw[arrow,greenplot] (O)--(B) node[pos=.7,above left] {$b$};
+ \draw[arrow,redplot] (P)--(B) node[midway,right] {$e=b-p$};
+ \draw[black!60] (2.78,.927)--(2.707,1.147)--(2.927,1.22);
+ \fill (O) circle (1.6pt) node[below] {$0$};
+\end{tikzpicture}
+\caption{The orthogonal residual joins the closest point $p$ to the observation $b$. Each alternative point in the line adds a perpendicular contribution to the squared error.}
+\end{figure}
+
+\subsection{Closest point in a column space}
+When $b\notin\Col(A)$, choose $p=A\hat x$ minimizing
+$\norm{b-p}$. A vector $e=b-p$ is orthogonal to $\Col(A)$
+exactly when each $a_i\T e=0$. Stacking those equations gives
+\begin{equation}
+ A\T (b-A\hat x)=0,\qquad A\T A\hat x=A\T b .
+ \label{eq:normal}
+\end{equation}
+To see the minimizing property directly, if $z$ is any point in
+$\Col(A)$, then
+\[
+ \norm{b-z}^2=\norm{e+(p-z)}^2=\norm{e}^2+\norm{p-z}^2.
+\]
+Equality with the smallest squared error occurs only at $z=p$.
+If $e$ were not orthogonal to a column-space direction $d$,
+the projection formula on that direction would give a closer point
+$p+(d\T e/d\T d)d$. Existence follows by projecting onto a basis
+of $\Col(A)$ using the full-column-rank formula below.
+
+\begin{result}{Full-column-rank projection}
+If $A$ has $n$ independent columns,
+\[
+ \hat x=(A\T A)^{-1}A\T b,\quad
+ P=A(A\T A)^{-1}A\T,\quad p=Pb,\quad e=(I-P)b.
+\]
+In the dependent case, use any basis matrix $C$ of $\Col(A)$ in
+the formula for $P$. All coefficients $x$ with $Ax=Pb$ minimize
+the square error and form a translate of $\Null(A)$.
+\end{result}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+ \filldraw[fill=blueplot!10,draw=blueplot!85] (-2.1,-.48)--(1.8,-.48)--(3.09,.96)--(-.81,.96)--cycle;
+ \coordinate (O) at (-.35,.02);
+ \coordinate (P) at (1.56,.48);
+ \coordinate (B) at (1.56,2.35);
+ \draw[arrow,blueplot] (O)--(P) node[midway,above] {$p=A\hat x$};
+ \draw[arrow,greenplot] (O)--(B) node[pos=.62,above left] {$b$};
+ \draw[arrow,redplot] (P)--(B) node[midway,right] {$e=(I-P)b$};
+ \draw[black!60] (1.35,.43)--(1.35,.64)--(1.56,.69);
+ \fill (O) circle (1.5pt) node[below] {$0$};
+ \node[navy] at (1.26,-.22) {$\Col(A)$};
+\end{tikzpicture}
+\caption{The nearest attainable vector is in $\Col(A)$ and the residual is in $\Null(A\T)$. The column-space and residual-space directions are orthogonal in the data space.}
+\end{figure}
+
+In the full-column-rank formula, $P\T=P$ follows from symmetry of
+$(A\T A)^{-1}$ and $P^2=P$ from cancellation in the middle product.
+Conversely, any symmetric idempotent $P$ projects orthogonally onto its
+column space. Indeed, $x=Px+(I-P)x$ and the dot product of these terms
+is $x\T P(I-P)x=0$. The complementary projector $I-P$ has range
+$\Null(P)$, $\rank(P)=\dim\Col(A)$, and $P(I-P)=0$.
+If $A$ is invertible, then $(A\T A)^{-1}=A^{-1}(A\T)^{-1}$ and
+$P=I$. For rectangular $A$, the sizes of the factors determine
+where cancellation is valid.
+
+\section{Least Squares, Orthonormal Bases, and QR}
+\label{sec:least-squares}
+
+\subsection{A straight line from three observations}
+For measurements $(t_i,b_i)$ and model $b_i\approx c+d t_i$,
+use rows $(1,t_i)$ in $A$. Then $c$ is an intercept, $d$ is a
+slope, and $A(c,d)\T$ is the vector of fitted values.
+The linear least-squares problem minimizes
+\[
+ J(c,d)=\sum_{i=1}^m (b_i-c-dt_i)^2.
+\]
+The normal equations say $\sum_i e_i=0$ and $\sum_i t_i e_i=0$
+for $e_i=b_i-c-dt_i$. By subtracting the first equation times
+$\bar t$ from the second, we get
+\[
+ d=\frac{\sum_i(t_i-\bar t)(b_i-\bar b)}{\sum_i(t_i-\bar t)^2},
+ \qquad c=\bar b-d\bar t
+\]
+provided at least two distinct values of $t_i$ occur.
+If all times equal $t_0$, all fitted observations equal the same
+constant $c+d t_0=\bar b$ and the slope is undetermined.
+
+\begin{worked}{Fit $(1,1)$, $(2,2)$, and $(3,2)$}
+The three exact equations are inconsistent. The normal equations give
+\[
+ A=\cv{1&1\\1&2\\1&3},\quad
+ A\T A=\cv{3&6\\6&14},\quad
+ A\T b=\cv{5\\11}.
+\]
+Thus $3c+6d=5$, $6c+14d=11$, so $d=1/2$ and $c=2/3$.
+We can obtain the same equations by differentiating
+$(c+d-1)^2+(c+2d-2)^2+(c+3d-2)^2$ with respect to $c$ and $d$.
+The fitted and residual vectors are
+\[
+ \cv{1\\2\\2}
+ =\underbrace{\cv{7/6\\5/3\\13/6}}_{p}+
+  \underbrace{\cv{-1/6\\1/3\\-1/6}}_{e},
+ \qquad \norm{e}^2=\frac16.
+\]
+Their dot product vanishes, as do $e\T(1,1,1)\T$ and
+$e\T(1,2,3)\T$.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.7cm,y=1.5cm]
+ \draw[axisline] (0,0)--(3.63,0) node[right] {$t$};
+ \draw[axisline] (0,0)--(0,2.65) node[above] {$b$};
+ \foreach \x in {1,2,3} \draw (\x,.045)--(\x,-.045) node[below] {$\x$};
+ \foreach \y in {1,2} \draw (.045,\y)--(-.045,\y) node[left] {$\y$};
+ \draw[blueplot,thick] (0,.6667)--(3.48,2.4067)
+   node[pos=.94,above left] {$\widehat b(t)=\tfrac23+\tfrac12 t$};
+ \foreach \t/\b/\p in {1/1/1.1667,2/2/1.6667,3/2/2.1667}{
+   \draw[redplot,thick,dashed] (\t,\p)--(\t,\b);
+   \fill[redplot] (\t,\b) circle (2.3pt);
+   \filldraw[fill=white,draw=blueplot,thick] (\t,\p) circle (1.7pt);
+ }
+ \node[redplot,below right] at (2,2) {$e_2>0$};
+\end{tikzpicture}
+\caption{The fitted line predicts the hollow blue points. Its least-squares errors are vertical differences in the data plot. Orthogonality refers to $b-p$ in $\R^3$.}
+\label{fig:line-fit}
+\end{figure}
+
+\begin{worked}{Fit a line through the origin and compare an intercept fit}
+For $t=(1,2,3)\T$, $b=(4,5,8)\T$, the one-column matrix is $A=t$.
+The best $d$ is $(4+10+24)/(1+4+9)=19/7$. The residual
+$b-dt$ equals $(9,-3,-1)\T/7$ and is orthogonal to $t$.
+For the distinct data $t=(0,1,2)\T$, $b=(3,4,1)\T$ with a free
+intercept, we obtain
+\[
+ \cv{3&3\\3&5}\cv{c\\d}=\cv{8\\6},\qquad
+ (c,d)=(11/3,-1),\qquad p=\tfrac13\cv{11\\8\\5}.
+\]
+The residual is $(-2,4,-2)\T/3$ and spans $\Null(A\T)$
+up to nonzero scale, with basis $(1,-2,1)\T$.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+ \begin{scope}[x=1.13cm,y=.32cm]
+ \draw[axisline] (0,0)--(3.69,0) node[right] {$t$};
+ \draw[axisline] (0,0)--(0,9.53) node[above] {$b$};
+ \draw[blueplot,thick] (0,0)--(3.32,{3.32*19/7});
+ \foreach \t/\b in {1/4,2/5,3/8}{
+   \draw (\t,.12)--(\t,-.12) node[below] {$\t$};
+   \draw[guide] (\t,\b)--(\t,{19*\t/7});
+   \fill[redplot] (\t,\b) circle (1.7pt);
+ }
+ \node[blueplot,anchor=north west] at (.56,9.37) {$b=\tfrac{19}{7}t$};
+ \end{scope}
+ \begin{scope}[xshift=6.8cm,x=1.35cm,y=.67cm]
+ \draw[axisline] (-.28,0)--(2.97,0) node[right] {$t$};
+ \draw[axisline] (0,0)--(0,4.66) node[above] {$b$};
+ \draw[blueplot,thick] (-.17,{11/3+.17})--(2.68,{11/3-2.68});
+ \foreach \t/\b in {0/3,1/4,2/1}{
+   \draw (\t,.06)--(\t,-.06) node[below] {$\t$};
+   \draw[guide] (\t,\b)--(\t,{11/3-\t});
+   \fill[redplot] (\t,\b) circle (1.7pt);
+ }
+ \node[blueplot,anchor=west] at (1.22,3.55) {$b=\tfrac{11}{3}-t$};
+ \end{scope}
+\end{tikzpicture}
+\caption{A through-origin fit (left) and a free-intercept fit (right), applied to the two data sets in the preceding example.}
+\end{figure}
+
+\subsection{Orthonormal columns and orthogonal matrices}
+The columns of $Q=[q_1\ \cdots\ q_n]$ are orthonormal when
+$q_i\T q_j=\delta_{ij}$, where $\delta_{ij}=1$ if $i=j$ and $0$
+otherwise. This is precisely $Q\T Q=I_n$. If $Q$ is square, then
+$Q^{-1}=Q\T$ and $QQ\T=I_n$ as well, and we call $Q$ orthogonal.
+An orthogonal matrix preserves lengths, dot products, and angles,
+since $(Qx)\T(Qy)=x\T y$.
+Examples include permutations, plane rotations, and normalized
+Hadamard matrices:
+\[
+ \cv{0&0&1\\1&0&0\\0&1&0},\qquad
+ \cv{\cos\theta&-\sin\theta\\\sin\theta&\cos\theta},\qquad
+ H_2=\tfrac1{\sqrt2}\cv{1&1\\1&-1},\qquad
+ H_4=\tfrac12\cv{1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1}.
+\]
+The last matrix consists of four $2\times2$ blocks proportional to
+$H_2$, with the bottom right block negated. Each column has unit
+length, and pairs have two matching and two opposite signs.
+The tall matrix $Q_t$ and its square extension $Q_s$,
+\[
+ Q_t=\tfrac13\cv{1&-2\\2&-1\\2&2},\qquad
+ Q_s=\tfrac13\cv{1&-2&2\\2&-1&-2\\2&2&1},
+\]
+both have orthonormal columns, with $Q_tQ_t\T$ projecting onto
+a plane and $Q_sQ_s\T=I_3$. For the displayed cyclic permutation, its inverse is
+$\cv{0&1&0\\0&0&1\\1&0&0}$, the transpose. In general for any such tall $Q$,
+\[
+ \hat x=Q\T b,\qquad (Q\T b)_i=q_i\T b,\qquad
+ P=QQ\T=\sum_i q_iq_i\T .
+\]
+The coordinates $Q\T b$ are the coefficients in the orthonormal
+basis of the projected vector. The identity
+$(QQ\T)^2=Q(Q\T Q)Q\T=QQ\T$ checks that it is a projector.
+
+\subsection{Gram--Schmidt orthogonalization and \texorpdfstring{$A=QR$}{A = QR}}
+To create an orthogonal basis from independent $a,b,c$, start with
+$u=a$ and remove from each new vector its components along earlier
+directions:
+\[
+ v=b-\frac{u\T b}{u\T u}u,\qquad
+ w=c-\frac{u\T c}{u\T u}u-\frac{v\T c}{v\T v}v.
+\]
+Since $u\T v=0$, the two terms removed from $c$ are independent
+orthogonal components, and $u\T w=v\T w=0$. Normalize each result
+to unit length. For independent columns $a_j$, repeat
+\[
+ v_j=a_j-\sum_{i<j}(q_i\T a_j)q_i,\qquad
+ r_{jj}=\norm{v_j},\qquad q_j=v_j/r_{jj}.
+\]
+Independence makes each $v_j$ nonzero. For dependent data, a zero
+$v_j$ marks a redundant column which adds no direction.
+With $r_{ij}=q_i\T a_j$ for $i<j$ and zeros below the diagonal,
+we have
+\begin{equation}
+ A=QR,\qquad R=Q\T A,\qquad Q\T Q=I_n .
+ \label{eq:qr}
+\end{equation}
+Each $a_j$ lies in $\Span\{q_1,\ldots,q_j\}$, which explains the
+upper triangle in $R$. For least squares, put $u=Rx$ and project
+$Qu$ onto $\Col(Q)$ by setting $u=Q\T b$. Solve the resulting
+triangular system $R\hat x=Q\T b$.
+
+\begin{worked}{Compute $Q$ and $R$ explicitly}
+For $a=(1,1,1)\T$, $b=(1,0,2)\T$, $a\T b=a\T a=3$.
+Subtract $a$ from $b$ to get $v=(0,-1,1)\T$. Dividing by
+length and recovering the coefficients gives
+\[
+ \cv{1&1\\1&0\\1&2}
+ =
+ \underbrace{\cv{1/\sqrt3&0\\1/\sqrt3&-1/\sqrt2\\1/\sqrt3&1/\sqrt2}}_{Q}
+ \underbrace{\cv{\sqrt3&\sqrt3\\0&\sqrt2}}_{R}.
+\]
+Here $q_1\T b=\sqrt3$, $q_2\T b=\sqrt2$, and $q_2\T a=0$.
+Starting instead with $a=(1,2,3)\T$, $b=(1,1,1)\T$ gives
+$a\T b/a\T a=6/14=3/7$ and
+$v=(4,1,-2)\T/7$. Check $a\T v=(4+2-6)/7=0$ before
+normalizing.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+ \coordinate (O) at (0,0);
+ \coordinate (A) at (4.55,0);
+ \coordinate (P) at (2.35,0);
+ \coordinate (B) at (2.35,1.93);
+ \coordinate (V) at (0,1.93);
+ \draw[guide] (B)--(V) (B)--(P);
+ \draw[arrow,blueplot] (O)--(A) node[right] {$u=a$};
+ \draw[arrow,greenplot] (O)--(B) node[above right] {$b$};
+ \draw[arrow,redplot] (O)--(V) node[above left] {$v=b-\operatorname{proj}_{u}b$};
+ \draw[redplot,thin,-{Latex[length=1.8mm]}] (P)--(B);
+ \draw[black!70] (.19,0)--(.19,.19)--(0,.19);
+ \fill (O) circle (1.5pt) node[below] {$0$};
+ \node[below,font=\small] at (P) {$\operatorname{proj}_{u} b$};
+\end{tikzpicture}
+\caption{Gram--Schmidt removes the component of $b$ that lies along $u$. Move the remaining perpendicular difference to the origin and normalize it to form $q_2$.}
+\end{figure}
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+This script computes the fitted line by QR and checks the residual
+against the original data. For poorly conditioned matrices,
+working with $A\T A$ squares the ratio of largest to smallest
+singular value. A QR factorization avoids forming that Gram matrix.
+\begin{lstlisting}[style=labpython,caption={least\_squares.py}]
+"""Straight-line least squares by QR (requires NumPy)."""
+
+import numpy as np
+
+t = np.array([1.0, 2.0, 3.0])
+b = np.array([1.0, 2.0, 2.0])
+a = np.column_stack([np.ones(t.size), t])
+q, r = np.linalg.qr(a, mode="reduced")
+x = np.linalg.solve(r, q.T @ b)
+fitted = a @ x
+residual = b - fitted
+
+np.testing.assert_allclose(x, [2 / 3, 1 / 2])
+np.testing.assert_allclose(fitted, [7 / 6, 5 / 3, 13 / 6])
+np.testing.assert_allclose(a.T @ residual, [0, 0], atol=1e-13)
+np.testing.assert_allclose(residual @ residual, 1 / 6)
+
+print("Intercept and slope:", x)
+print("Fitted data:", fitted)
+print("Residual:", residual)
+\end{lstlisting}
+
+\section{Determinants, Cofactors, and Volume}
+\label{sec:determinant}
+
+\subsection{The three defining rules and their consequences}
+The determinant of a square matrix is a scalar. It is characterized by
+normalization at the identity, reversal of sign under a row exchange,
+and linearity in each row separately. Here are these rules and seven
+consequences.
+\begin{enumerate}
+ \item $\det I_n=1$.
+ \item Swapping two rows multiplies the determinant by $-1$.
+   A permutation matrix $P$ has determinant $\pm1$ according to the
+   parity of the swaps.
+ \item With all other rows fixed, scaling that row by $t$ multiplies
+   the determinant by $t$ and adding two candidates for that row adds
+   their determinants. For example
+   \[
+    \begin{vmatrix}ta&tb\\c&d\end{vmatrix}
+      =t\begin{vmatrix}a&b\\c&d\end{vmatrix},\qquad
+    \begin{vmatrix}a+a'&b+b'\\c&d\end{vmatrix}
+      =\begin{vmatrix}a&b\\c&d\end{vmatrix}+
+       \begin{vmatrix}a'&b'\\c&d\end{vmatrix}.
+   \]
+   Scaling all $n$ rows gives $\det(tA)=t^n\det A$.
+   In general, adding two whole matrices creates cross terms, as
+   $\det(I_2+I_2)=4$ illustrates.
+ \item Two equal rows give determinant zero. Exchanging them leaves the
+   matrix identical and reverses the determinant's sign.
+ \item Adding a multiple of one row to another preserves the determinant.
+   Row linearity splits the new determinant into the original one and
+   a multiple of a determinant with two equal rows. In particular
+   \[
+    \begin{vmatrix}a&b\\c-\ell a&d-\ell b\end{vmatrix}
+      =\begin{vmatrix}a&b\\c&d\end{vmatrix}
+       -\ell\begin{vmatrix}a&b\\a&b\end{vmatrix}.
+   \]
+ \item A zero row gives determinant zero by linearity in that row.
+ \item The determinant of a triangular matrix is the product of its
+   diagonal entries. For an upper triangular matrix with all diagonal
+   entries nonzero, clear entries above the diagonal by row additions,
+   then scale the identity rows. If a diagonal entry is zero, choose
+   the first such row index $j$. The first $j$ columns have support
+   in the first $j-1$ positions and are dependent. Equivalently,
+   the permutation formula below leaves only the diagonal term
+   for any triangular matrix.
+ \item A square matrix is singular exactly when its determinant is zero.
+   Successful elimination gives $(\!-\!1)^s d_1\cdots d_n$ for $s$ row
+   swaps and pivots $d_i$. In the singular case elimination
+   produces a zero row. For $2\times2$ and $a\ne0$,
+   the pivots $a,d-cb/a$ give $ad-bc$.
+ \item $\det(AB)=\det(A)\det(B)$ for square matrices of the same size.
+   In the rows of $A$, the function $\det(AB)$ is alternating and
+   multilinear because each row is multiplied by $B$. Its value at
+   $I$ is $\det B$. Expanding the rows of $A$ into coordinate vectors
+   then gives the product, including for singular $B$.
+ \item $\det(A\T)=\det(A)$. In the permutation formula replace a permutation
+   by its inverse, which has the same sign. All the row rules therefore
+   apply to columns as well. An invertible $A=LU$ also gives a direct
+   proof since both triangular factors have the same diagonals as
+   their transposes. If row swaps are needed, apply this argument to
+   $PA=LU$ and use $P^{-1}=P\T$ and $\det P=\pm1$.
+\end{enumerate}
+
+For an invertible matrix $\det(A^{-1})=1/\det A$, since
+$AA^{-1}=I$. For example, $\diag(2,3)$ has determinant $6$
+and inverse $\diag(1/2,1/3)$ of determinant $1/6$.
+For arbitrary square $A$, $\det(A^2)=(\det A)^2$. The same proof
+gives $\det(A^k)=(\det A)^k$ for positive integers $k$.
+
+\subsection{The permutation formula}
+Write each row of $A$ as a sum of its $n$ coordinate vectors and
+expand using separate row linearity. There are initially $n^n$
+terms. Any selection repeating a column index has two proportional
+rows and determinant zero. Each remaining selection is indexed by a
+permutation $\pi$ of $\{1,\ldots,n\}$, with sign
+$(-1)^{\text{number of inversions of }\pi}$. This gives the formula
+\begin{equation}
+ \det A=\sum_{\pi\in S_n}\sgn(\pi)
+       a_{1,\pi(1)}\cdots a_{n,\pi(n)} .
+ \label{eq:leibniz}
+\end{equation}
+This expansion proves the three defining rules determine the
+determinant uniquely. The formula itself satisfies them.
+For two rows the four intermediate determinants are
+\[
+ \begin{vmatrix}a&0\\c&0\end{vmatrix}+
+ \begin{vmatrix}a&0\\0&d\end{vmatrix}+
+ \begin{vmatrix}0&b\\c&0\end{vmatrix}+
+ \begin{vmatrix}0&b\\0&d\end{vmatrix}
+ =0+ad-bc+0 .
+\]
+For three rows the six terms are
+\[
+\begin{split}
+\det A={}&a_{11}a_{22}a_{33}-a_{11}a_{23}a_{32}
+           -a_{12}a_{21}a_{33}\\
+         &+a_{12}a_{23}a_{31}+a_{13}a_{21}a_{32}
+           -a_{13}a_{22}a_{31}.
+\end{split}
+\]
+
+\begin{worked}{A $4\times4$ determinant with two terms}
+For
+\[
+ A=\cv{0&0&1&1\\0&1&1&0\\1&1&0&0\\1&0&0&1},
+\]
+the only nonzero products choose columns $(4,3,2,1)$ or $(3,2,1,4)$
+in successive rows. Their inversion counts are $6$ and $3$,
+respectively, so their signed contributions $+1$ and $-1$ cancel.
+For a large dense matrix, the $n!$ terms make this formula costly.
+Elimination evaluates the determinant with order $n^3$ arithmetic.
+\end{worked}
+
+\subsection{Cofactor expansion and a tridiagonal recurrence}
+Let $A_{\widehat i,\widehat j}$ be the matrix deleting row $i$ and
+column $j$. Its signed determinant is the cofactor
+$C_{ij}=(-1)^{i+j}\det A_{\widehat i,\widehat j}$. The checkerboard
+starts with a plus, so the first five rows of signs are
+\[
+ \cv{+&-&+&-&+\\-&+&-&+&-\\+&-&+&-&+\\-&+&-&+&-\\+&-&+&-&+}.
+\]
+Grouping the terms of \eqref{eq:leibniz} by the entry in row $i$ yields
+$\det A=\sum_j a_{ij}C_{ij}$. Moving the selected row and column
+to the first positions uses $(i-1)+(j-1)$ exchanges, explaining the sign.
+Column expansion follows by transposition. For the first row of a
+$3\times3$ matrix this reads
+\[
+\begin{split}
+\det A={}&a_{11}(a_{22}a_{33}-a_{23}a_{32})
+          -a_{12}(a_{21}a_{33}-a_{23}a_{31})\\
+         &+a_{13}(a_{21}a_{32}-a_{22}a_{31}).
+\end{split}
+\]
+For example, the second term comes from the determinant of
+$\cv{0&a_{12}&0\\a_{21}&0&a_{23}\\a_{31}&0&a_{33}}$.
+The middle column has only one nonzero entry, whose signed minor
+is carried by $a_{12}$. As a computational rule, choose a row or
+column with few nonzero entries.
+
+\begin{worked}{Tridiagonal matrices with all three diagonals equal to one}
+Let $D_n=\det T_n$ for the $n\times n$ tridiagonal $T_n$ and put
+$D_0=1$ (empty determinant). In particular
+$T_4=\cv{1&1&0&0\\1&1&1&0\\0&1&1&1\\0&0&1&1}$.
+Expansion in the first row gives $D_{n-1}$ for the diagonal term.
+The minor for entry $(1,2)$ has only a $1$ in its first column,
+so the signed second term is $-D_{n-2}$. Therefore
+\[
+ D_n=D_{n-1}-D_{n-2},\qquad
+ (D_0,D_1,\ldots,D_7)=(1,1,0,-1,-1,0,1,1).
+\]
+The pair of consecutive values returns to the initial pair at
+$(D_6,D_7)$, so the sequence repeats every six. In particular
+$D_{61}=D_1=1$. With constant tridiagonal entries $a$ on the
+diagonal, $b$ above, and $c$ below, the same expansion gives
+$D_n=aD_{n-1}-bcD_{n-2}$.
+\end{worked}
+
+\subsection{The adjugate and Cramer's rule}
+The cofactor matrix is $C=(C_{ij})$ and $\adj(A)=C\T$.
+The $(i,j)$ entry of $AC\T$ is $\sum_k a_{ik}C_{jk}$.
+For $i=j$ it is a row expansion of $\det A$. For $i\ne j$,
+it is the determinant with row $j$ replaced by row $i$,
+using the original cofactors of row $j$ (they omit that row).
+This determinant vanishes by the two equal rows.
+Column expansion gives $C\T A=(\det A)I$ too. Thus
+\[
+ AC\T=C\T A=(\det A)I,\qquad
+ A^{-1}=\frac{C\T}{\det A}\ \ (\det A\ne0).
+\]
+For $2\times2$ this is
+\[
+ \cv{a&b\\c&d}^{-1}=\frac1{ad-bc}\cv{d&-b\\-c&a}.
+\]
+For $Ax=b$, the numerator of $x_j$ in $C\T b/\det A$ is
+$\sum_i C_{ij}b_i$. This equals the determinant of $B_j$
+obtained by replacing column $j$ of $A$ by $b$, so
+$x_j=\det B_j/\det A$. Alternatively, multilinearity of the
+replaced column $b=\sum_i a_i x_i$ gives $\det B_j=x_j\det A$
+because the other terms repeat a column.
+
+\begin{worked}{Check Cramer's rule on the two-line intersection}
+Take $A=\cv{1&-2\\3&2}$ and $b=(1,11)\T$.
+Then $\det A=8$, $\det\cv{1&-2\\11&2}=24$, and
+$\det\cv{1&1\\3&11}=8$. Hence $x=3$ and $y=1$.
+Elimination is usually the efficient numerical method for many unknowns.
+\end{worked}
+
+\subsection{Signed area and volume}
+The columns of a real $n\times n$ matrix map the unit cube to a
+parallelepiped (the rows give the same volume since $\det A=\det A\T$).
+Its signed volume is $\det A$ and its ordinary volume $|\det A|$.
+For independent columns, $A=QR$ from Section~\ref{sec:least-squares}.
+The orthogonal factor preserves Euclidean volume. In the triangular
+factor each new edge increases the base dimension by one and its
+perpendicular height is $|r_{jj}|$. Inducting on the dimension
+gives $\prod_j |r_{jj}|$. This equals $|\det A|$ because
+$(\det Q)^2=1$, which follows from $Q\T Q=I$. Dependent edges
+lie in a lower-dimensional space and have zero $n$-dimensional volume.
+
+For two edge vectors $(a,b)$ and $(c,d)$ the area is $|ad-bc|$.
+For a triangle with vertices $(x_i,y_i)$, translating the first to the
+origin and taking half the parallelogram area gives
+\[
+ \mathrm{Area}=\tfrac12
+ \left|\begin{vmatrix}
+ x_1&y_1&1\\x_2&y_2&1\\x_3&y_3&1
+ \end{vmatrix}\right|.
+\]
+Subtract row 1 from rows 2 and 3 to recover the two edge differences.
+In three dimensions the corresponding formula for the edge vectors
+$u,v,w$ is $|u\T(v\times w)|$ by expansion along the first row.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1.08cm]
+ \coordinate (O) at (0,0);
+ \coordinate (A) at (2.55,.4);
+ \coordinate (B) at (1.09,1.77);
+ \coordinate (C) at ($(A)+(B)$);
+ \filldraw[fill=blueplot!10,draw=navy] (O)--(A)--(C)--(B)--cycle;
+ \fill[blueplot!24] (O)--(A)--(B)--cycle;
+ \draw[guide] (A)--(B);
+ \draw[flow] (O)--(A) node[below right] {$(a,b)$};
+ \draw[flow] (O)--(B) node[above left] {$(c,d)$};
+ \node[above right] at (C) {$(a+c,b+d)$};
+ \node[below left] at (O) {$0$};
+ \begin{scope}[shift={(6,0)}]
+  \coordinate (O) at (0,0); \coordinate (U) at (2.02,.18);
+  \coordinate (V) at (.77,1.02); \coordinate (W) at (.32,1.88);
+  \coordinate (UV) at ($(U)+(V)$); \coordinate (UW) at ($(U)+(W)$);
+  \coordinate (VW) at ($(V)+(W)$); \coordinate (UVW) at ($(UV)+(W)$);
+  \fill[blueplot!7] (O)--(U)--(UW)--(W)--cycle;
+  \fill[blueplot!15] (U)--(UV)--(UVW)--(UW)--cycle;
+  \fill[blueplot!18] (W)--(UW)--(UVW)--(VW)--cycle;
+  \draw[navy] (O)--(U)--(UV)--(UVW)--(VW)--(W)--cycle
+      (U)--(UW)--(W) (UW)--(UVW);
+  \draw[guide] (O)--(V)--(VW) (V)--(UV);
+  \draw[flow] (O)--(U) node[pos=.56,below] {$u$};
+  \draw[flow] (O)--(V) node[pos=.62,right] {$v$};
+  \draw[flow] (O)--(W) node[pos=.55,left] {$w$};
+  \node[below left] at (O) {$0$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The determinant gives the area of the parallelogram and the volume of the parallelepiped after taking absolute values. The shaded triangle has half the parallelogram's area.}
+\label{fig:det-volume}
+\end{figure}
+
+\section{Eigenvalues, Eigenvectors, and Matrix Powers}
+\label{sec:eigenvalues}
+
+\subsection{Invariant directions and the characteristic polynomial}
+An eigenvector of a square matrix $A$ is a nonzero vector $v$ such
+that $Av=\lambda v$. Its direction is preserved up to the scalar
+$\lambda$, the eigenvalue. In particular, $\lambda=0$ eigenvectors
+are the nonzero vectors of $\Null(A)$. The vector $0$ satisfies
+all the equations $(A-\lambda I)0=0$, so the nonzero requirement
+is essential. To find the pairs,
+\[
+ (A-\lambda I)v=0,\qquad
+ p_A(\lambda)=\det(\lambda I-A)=0.
+\]
+The determinant $\det(A-\lambda I)$ has the same roots.
+First solve for $\lambda$, then find a basis of its eigenspace
+$\Null(A-\lambda I)$. For an upper triangular matrix the eigenvalues
+are the diagonal entries. For a real matrix nonreal roots occur in
+conjugate pairs, since conjugation preserves a real polynomial and
+conjugates the corresponding eigenvector equation.
+
+The polynomial $p_A$ is monic of degree $n$. In its determinant
+expansion the coefficient of $\lambda^{n-1}$ comes from choosing
+one diagonal term $-a_{ii}$ and all other factors $\lambda$.
+The constant term is $(-1)^n\det A$. Comparing coefficients with
+$\prod_j(\lambda-\lambda_j)$ gives
+\begin{equation}
+ \tr A=\sum_i a_{ii}=\sum_i\lambda_i,\qquad
+ \det A=\prod_i\lambda_i.
+ \label{eq:trace-det-eigen}
+\end{equation}
+The sums and products count algebraic multiplicities, the
+multiplicities of roots of $p_A$. In particular $A$ is invertible
+exactly when all eigenvalues are nonzero. If $Av=\lambda v$, then
+$(A+tI)v=(\lambda+t)v$ and, for invertible $A$,
+$A^{-1}v=\lambda^{-1}v$. For any polynomial $q$, $q(A)v=q(\lambda)v$.
+Thus for a $4\times4$ matrix with eigenvalues $\lambda_i$,
+$\tr(A+I)=4+\sum_i\lambda_i$ and
+$\det(A^{-1})=1/(\lambda_1\lambda_2\lambda_3\lambda_4)$ when defined.
+
+\begin{worked}{A flip, a shift, and a rotation}
+The flip $B=\cv{0&1\\1&0}$ fixes $(1,1)\T$ and negates
+$(-1,1)\T$. Its eigenvalues are $1,-1$, with trace $0$ and
+determinant $-1$. For its shifted version
+\[
+ A=B+3I=\cv{3&1\\1&3},\qquad
+ \det(A-\lambda I)=(3-\lambda)^2-1=\lambda^2-6\lambda+8.
+\]
+At $\lambda=4$ the nullspace of $\cv{-1&1\\1&-1}$ is the line
+through $(1,1)\T$. At $\lambda=2$ the nullspace of $\cv{1&1\\1&1}$
+is the line through $(-1,1)\T$.
+For $U=\cv{0&-1\\1&0}$, a $90^\circ$ rotation, the
+polynomial is $\lambda^2+1$. Over $\C$ its eigenvalues are
+$\ii,-\ii$ with vectors $(1,-\ii)\T,(1,\ii)\T$.
+\end{worked}
+
+Addition of eigenvalues from two matrices requires a shared direction
+for the corresponding formula. If $Ax=\lambda x$ and $Bx=\mu x$,
+then $(A+B)x=(\lambda+\mu)x$ and $ABx=\lambda\mu x$.
+For example $A=\diag(1,-1)$ and $B=\cv{0&1\\1&0}$ both have
+eigenvalues $1,-1$, whereas $A+B$ has $\sqrt2,-\sqrt2$.
+
+\subsection{Projection as an eigenspace decomposition}
+For a projection $P$ with $P^2=P$, an eigenpair satisfies
+$\lambda^2 v=\lambda v$, so $\lambda$ can only be $0$ or $1$.
+The eigenspace for $1$ is $\Col(P)$ and the eigenspace for $0$
+is $\Null(P)$. They span the full space because
+$x=Px+(I-P)x$. For orthogonal projection they are perpendicular.
+
+\begin{worked}{Repeated projection of an initial vector}
+For $a=(2,1,2)\T$,
+\[
+ P=\frac{aa\T}{a\T a}
+   =\tfrac19\cv{4&2&4\\2&1&2\\4&2&4}.
+\]
+The eigenvalues are $1,0,0$. The line through $a$ is fixed, and
+the plane $2x_1+x_2+2x_3=0$ is killed. For $u_{k+1}=Pu_k$
+starting from $u_0=(9,9,0)\T$, we have $a\T u_0=27$.
+Hence $u_k=3a=(6,3,6)\T$ for every $k\ge1$. The $k=0$
+state still equals the initial vector.
+\end{worked}
+
+\subsection{Diagonalization and multiplicity}
+An $n\times n$ matrix is diagonalizable over the chosen field if it
+has a basis of eigenvectors. With $S=[v_1\ \cdots\ v_n]$ and
+$\Lambda=\diag(\lambda_1,\ldots,\lambda_n)$, the column equations
+give
+\begin{equation}
+ AS=S\Lambda,\qquad S^{-1}AS=\Lambda,\qquad
+ A=S\Lambda S^{-1}.
+ \label{eq:eigdiag}
+\end{equation}
+Conversely an invertible $S$ satisfying the last formula has
+eigenvectors as columns. The eigenspace dimension is the
+\emph{geometric multiplicity}. It is at most the algebraic
+multiplicity because putting a basis of the eigenspace first
+forces a diagonal block $\lambda I$ in a block triangular matrix
+with those coordinates.
+
+Eigenvectors for distinct eigenvalues are independent. Suppose
+there is a shortest nontrivial dependence among $v_1,\ldots,v_k$.
+Apply $A-\lambda_k I$ to the dependence. The term with $v_k$
+vanishes while all other coefficients are multiplied by nonzero
+numbers, a shorter nontrivial dependence. This contradiction proves
+the claim. Consequently $n$ distinct eigenvalues guarantee
+diagonalizability. A full basis can still exist with repeated
+eigenvalues, as for $3I_2$. In contrast
+\[
+ \cv{3&1\\0&3},\qquad \cv{2&1\\0&2}
+\]
+each has only one independent eigenvector, along $e_1$. In each
+case subtract the repeated eigenvalue times $I$ to see the single
+condition $v_2=0$ on the coordinates. The eigenvectors' existence over
+$\R$ depends on the eigenvalues, as the plane rotation illustrates.
+
+\subsection{Matrix powers and recurrences}
+If $A=S\Lambda S^{-1}$, repeated cancellation gives
+$A^k=S\Lambda^k S^{-1}$ for integers $k\ge0$.
+The recurrence $u_{k+1}=Au_k$ therefore has the solution
+\[
+ u_k=A^k u_0
+     =\sum_{i=1}^n c_i\lambda_i^k v_i,\qquad c=S^{-1}u_0.
+\]
+The coordinate formula at $k=0$ uses $\Lambda^0=I$. Every
+$\abs{\lambda_i}<1$ mode decays, an eigenvalue $1$ yields a
+constant mode, and a mode on the unit circle can give an oscillation.
+An eigenvalue of magnitude greater than one grows when its mode is
+excited by $u_0$. Section~\ref{sec:jordan} treats defective matrices.
+
+\begin{worked}{Fibonacci numbers from a two-dimensional recurrence}
+Let $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$, so the sequence
+starts $0,1,1,2,3,5,8,13,\ldots$. Define $u_k=(F_{k+1},F_k)\T$.
+Then
+\[
+ u_{k+1}=\cv{1&1\\1&0}u_k,\qquad
+ \lambda_\pm=\frac{1\pm\sqrt5}{2},\qquad
+ v_\pm=\cv{\lambda_\pm\\1}.
+\]
+The characteristic polynomial is $\lambda^2-\lambda-1$.
+The two eigenvalues differ by $\sqrt5$, so
+$u_0=(1,0)\T=(v_+-v_-)/\sqrt5$. Taking the second coordinate gives
+\[
+ F_k=\frac{\lambda_+^k-\lambda_-^k}{\sqrt5}.
+\]
+Here $\lambda_+\approx1.618$ and $\lambda_-\approx-0.618$.
+The latter term decays in magnitude, so large Fibonacci numbers
+are close to $\lambda_+^k/\sqrt5$. Integer iteration gives
+$F_{100}=354224848179261915075$ exactly.
+\end{worked}
+
+\begin{worked}{Explain a six-step determinant cycle with eigenvalues}
+The recurrence for $D_n$ in Section~\ref{sec:determinant} can
+be written as
+\[
+ \cv{D_n\\D_{n-1}}=M\cv{D_{n-1}\\D_{n-2}},\qquad
+ M=\cv{1&-1\\1&0}.
+\]
+Its polynomial $\lambda^2-\lambda+1$ has roots
+$\frac12(1\pm\ii\sqrt3)=e^{\pm\ii\pi/3}$.
+They lie on the unit circle and have sixth powers $1$.
+As the two eigenvalues are distinct, diagonalization gives $M^6=I$,
+which holds for every starting pair of determinants.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.32]
+ \draw[axisline] (-1.44,0)--(1.65,0) node[right] {$\operatorname{Re}\lambda$};
+ \draw[axisline] (0,-1.28)--(0,1.36) node[above] {$\operatorname{Im}\lambda$};
+ \draw[navy!70] (0,0) circle (1);
+ \draw[guide] (0,0)--(.5,.86603) (0,0)--(.5,-.86603);
+ \fill[redplot] (.5,.86603) circle (1.9pt) node[right=4pt] {$e^{\ii\pi/3}$};
+ \fill[redplot] (.5,-.86603) circle (1.9pt) node[right=4pt] {$e^{-\ii\pi/3}$};
+ \draw[blueplot,thin] (.39,0) arc (0:60:.39) node[pos=.55,right=1pt,font=\scriptsize] {$\pi/3$};
+\end{tikzpicture}
+\caption{The eigenvalues of the determinant recurrence each have unit modulus and argument an integer multiple of $\pi/3$. Six steps bring both modes back to their initial values.}
+\end{figure}
+
+\section{Differential Systems and Markov Matrices}
+\label{sec:dynamics}
+
+\subsection{Matrix exponentials and linear differential systems}
+For a constant square matrix $A$ and initial vector $u_0$, the
+initial value problem $u'(t)=Au(t)$, $u(0)=u_0$ has solution
+\begin{equation}
+ u(t)=e^{At}u_0,\qquad
+ e^{At}=\sum_{k=0}^\infty\frac{(At)^k}{k!}
+       =I+At+\tfrac12(At)^2+\cdots.
+ \label{eq:matrix-exp}
+\end{equation}
+The series is absolutely convergent, since in an induced matrix norm
+the term has norm at most $\norm{A}^k |t|^k/k!$.
+The same bound on each bounded time interval allows termwise
+differentiation. This yields $(e^{At})'=Ae^{At}$ and $e^{A0}=I$.
+The product $e^{-At}e^{At}$ has zero derivative and equals $I$
+at zero, so it is $I$ for every $t$. Multiplying any solution
+by $e^{-At}$ then gives a constant vector, proving uniqueness.
+
+When $A=S\Lambda S^{-1}$, set $u=Sv$. Then $v'=\Lambda v$
+and $v_i(t)=c_i e^{\lambda_i t}$, where $c=S^{-1}u_0$.
+Equivalently insert $A^k=S\Lambda^k S^{-1}$ into the series:
+\[
+ e^{At}=S e^{\Lambda t}S^{-1},\qquad
+ e^{\Lambda t}=\diag(e^{\lambda_1 t},\ldots,e^{\lambda_n t}),\qquad
+ u(t)=\sum_i c_i e^{\lambda_i t}v_i.
+\]
+For real $A$ and real initial conditions the complex modes occur
+in pairs that combine to give a real vector. For
+$\lambda=\alpha+\ii\beta$, the mode factor is
+$e^{\alpha t}(\cos\beta t+\ii\sin\beta t)$.
+The power series also works without a full eigenbasis.
+
+\begin{worked}{Two coupled first-order equations}
+Consider
+\[
+ u_1'=-u_1+2u_2,\qquad u_2'=u_1-2u_2,\qquad
+ A=\cv{-1&2\\1&-2},\qquad u_0=\cv{1\\0}.
+\]
+The characteristic polynomial is $\lambda(\lambda+3)$.
+The eigenpairs are $(0,(2,1)\T)$ and $(-3,(1,-1)\T)$.
+Solving $c_1(2,1)\T+c_2(1,-1)\T=(1,0)\T$ gives
+$c_1=c_2=1/3$. Hence
+\[
+ u(t)=\tfrac13\cv{2\\1}+\tfrac13 e^{-3t}\cv{1\\-1},\qquad
+ e^{At}=\tfrac13\cv{2+e^{-3t}&2-2e^{-3t}\\1-e^{-3t}&1+2e^{-3t}}.
+\]
+The column sums of $A$ are zero, so $u_1+u_2=1$ at every
+time. The transient mode decays and the remaining constant vector
+is the equilibrium with that sum.
+\end{worked}
+
+\subsection{Stability and second-order equations}
+All solutions of $u'=Au$ converge to zero exactly when every
+$\operatorname{Re}\lambda<0$. A mode with $\lambda=0$ can
+contribute a constant equilibrium. Purely imaginary modes with
+nonzero frequency oscillate. A positive real part produces growth
+for initial data with the corresponding mode. At the boundary,
+Jordan blocks can introduce polynomial factors in time, as shown in
+Section~\ref{sec:jordan}. For the discrete system $u_{k+1}=Au_k$,
+the corresponding strict criterion is $|\lambda|<1$ for all
+eigenvalues. For continuous systems the decay/growth boundary is the
+imaginary axis. For discrete systems it is the unit circle.
+
+For a real $2\times2$ matrix, continuous decay for all initial
+conditions is equivalent to
+\[
+ \tr A<0,\qquad \det A>0 .
+\]
+If both roots are real, their sum and product force both to be
+negative. If the roots are complex conjugates, the trace is twice
+their common real part and the determinant is their squared
+modulus. The converse follows from the same identities.
+For example $\diag(-2,1)$ has negative trace and determinant
+$-2$, so the positive eigenvalue gives an unstable mode.
+
+The equation $y''+b y'+k y=0$ with given $y(0),y'(0)$
+can be put in first-order form by choosing $u=(y',y)\T$:
+\[
+ u'=\cv{-b&-k\\1&0}u,\qquad
+ \det(\lambda I-A)=\lambda^2+b\lambda+k.
+\]
+The second row enforces the definition of the first coordinate.
+Real distinct roots give two exponentials for $y$, conjugate roots
+give a real sinusoid times an exponential, and a repeated root gives
+$e^{\lambda t}$ and $t e^{\lambda t}$, as follows from the
+Jordan form. Thus $b>0$, $k>0$ give decay for every initial state.
+
+\subsection{Column-stochastic matrices and stationary vectors}
+In $u_{k+1}=Au_k$, use column vectors of populations or
+probabilities. Entry $a_{ij}$ is the fraction moving from state
+$j$ to state $i$ in one step. A Markov matrix in this convention
+has nonnegative entries and each column sums to one:
+\[
+ \mathbf{1}\T A=\mathbf{1}\T,\qquad
+ \mathbf{1}\T u_{k+1}=\mathbf{1}\T u_k.
+\]
+Thus $\mathbf{1}$ is a left eigenvector for $\lambda=1$.
+The transpose has the same characteristic polynomial, so $1$ is
+also a right eigenvalue. Its right eigenvectors describe stationary
+states. There is at least one stationary probability vector.
+Indeed, start with any probability vector $u_0$ and form
+$v_N=N^{-1}\sum_{k=0}^{N-1}A^k u_0$. These vectors are bounded in
+the closed probability simplex, so a subsequence converges.
+Since $(A-I)v_N=(A^N u_0-u_0)/N\to0$, the limit is stationary.
+
+With $\norm{x}_1=\sum_i |x_i|$, the triangle inequality gives
+$\norm{Ax}_1\le\norm{x}_1$. Applying this to eigenvectors,
+including complex ones, shows all $|\lambda|\le1$.
+For $Av=\lambda v$ with $\lambda\ne1$, conservation gives
+$\mathbf{1}\T v=0$. If some power $B=A^q$ has all entries
+positive, let $\delta$ be its smallest entry. For $x$ of sum zero,
+write
+\[
+ Bx=(B-\delta\mathbf{1}\mathbf{1}\T)x,\qquad
+ \norm{Bx}_1\le(1-n\delta)\norm{x}_1.
+\]
+The second matrix is nonnegative and its columns sum to
+$1-n\delta<1$. The difference between any two probability vectors
+has sum zero. Repeated application of the inequality implies
+the stationary probability vector is unique and all probability
+vectors converge to it. A network is \emph{irreducible} when
+each state can reach every other through positive transitions.
+It is \emph{aperiodic} when the return times have greatest common
+divisor $1$. For finite transition matrices these two conditions
+together characterize the existence of a positive power.
+The positive-power criterion is sufficient for the examples here.
+In general $I$ allows many stationary vectors, and
+$\cv{0&1\\1&0}$ alternates between the two states, so the weak
+bound $|\lambda|\le1$ alone does not imply convergence.
+
+\begin{worked}{A three-state model with one zero entry}
+For
+\[
+ A=\cv{0.10&0.01&0.30\\0.20&0.99&0.30\\0.70&0&0.40},\qquad
+ A-I=\cv{-0.90&0.01&0.30\\0.20&-0.01&0.30\\0.70&0&-0.60},
+\]
+the last row of $(A-I)v=0$ gives $v_1:v_3=6:7$. The first
+row then gives $v_2=330$ when $v_1=6$, $v_3=7$.
+Thus $(0.6,33,0.7)\T$ is a fixed vector, and
+$\pi=(6,330,7)\T/343$ is a stationary probability vector.
+Although $a_{32}=0$, all entries of $A^2$ are positive.
+For its $(3,2)$ entry, for example, state $2$ reaches state $3$
+in two steps via state $1$. The one-step column sums remain one
+under repeated multiplication. For any population total $M$,
+the steady state is $M\pi$.
+\end{worked}
+
+\begin{worked}{Migration between California and Massachusetts}
+With populations in that order, take
+\[
+ A=\cv{0.9&0.2\\0.1&0.8},\qquad u_0=\cv{0\\1000}.
+\]
+The eigenvalues are $1$ and $0.7$ with eigenvectors $(2,1)\T$
+and $(-1,1)\T$. The first step gives $(200,800)\T$. Solving
+for the initial coordinates gives
+\[
+ u_k=\tfrac{1000}{3}\cv{2\\1}
+      +\tfrac{2000}{3}(0.7)^k\cv{-1\\1},\qquad
+ u_\infty=\tfrac{1000}{3}\cv{2\\1}.
+\]
+The two transient coordinates have sum zero, so total population
+stays $1000$ while the difference from equilibrium shrinks.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.53cm,y=.0044cm]
+ \draw[axisline] (0,0)--(15.7,0) node[right] {$k$};
+ \draw[axisline] (0,0)--(0,1110) node[above] {Population};
+ \draw[guide] (0,666.6667)--(15,666.6667) node[right] {$2000/3$};
+ \draw[guide] (0,333.3333)--(15,333.3333) node[right] {$1000/3$};
+ \foreach \x in {0,5,10,15} \draw (\x,13)--(\x,-13) node[below] {$\x$};
+ \draw (.11,1000)--(-.11,1000) node[left] {$1000$};
+ \draw[blueplot,thick] plot[domain=0:15,samples=16]
+   (\x,{2000/3*(1-pow(.7,\x))});
+ \draw[redplot,thick] plot[domain=0:15,samples=16]
+   (\x,{1000/3+2000/3*pow(.7,\x)});
+ \foreach \k in {0,...,15} {
+   \fill[blueplot] (\k,{2000/3*(1-pow(.7,\k))}) circle (1.35pt);
+   \fill[redplot] (\k,{1000/3+2000/3*pow(.7,\k)}) circle (1.35pt);
+ }
+ \node[redplot,anchor=west,font=\small] at (2.5,870) {Massachusetts};
+ \node[blueplot,anchor=west,font=\small] at (7.5,564) {California};
+\end{tikzpicture}
+\caption{The discrete population trajectories approach their respective steady states. Each transient is proportional to $(0.7)^k$.}
+\label{fig:migration}
+\end{figure}
+
+\begin{worked}{A dependent-column Markov matrix}
+Let
+\[
+ A=\cv{0.2&0.4&0.3\\0.4&0.2&0.3\\0.4&0.4&0.4}.
+\]
+Its third column is the average of the first two, giving an
+eigenvalue $0$ and null vector $(1,1,-2)\T$. The column sums
+give $\lambda_1=1$, and the trace $0.8$ gives the third eigenvalue
+$-0.2$. For $u_0=(0,10,0)\T$ the steady state is $(3,3,4)\T$.
+In fact
+\[
+ u_0=\cv{3\\3\\4}+2\cv{1\\1\\-2}-5\cv{1\\-1\\0},
+ \qquad
+ u_k=\cv{3\\3\\4}-5(-0.2)^k\cv{1\\-1\\0}\quad(k\ge1).
+\]
+The last two directions have zero total population and the middle
+one vanishes after the first step.
+\end{worked}
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+This script tests the population formula against direct iteration,
+then verifies that the coupled differential system preserves the
+sum of its two states.
+\begin{lstlisting}[style=labpython,caption={dynamics.py}]
+"""Check discrete and continuous modal formulas (requires NumPy)."""
+
+import numpy as np
+
+migration = np.array([[0.9, 0.2], [0.1, 0.8]])
+stationary = 1000 * np.array([2.0, 1.0]) / 3
+transient = 2000 * np.array([-1.0, 1.0]) / 3
+u = np.array([0.0, 1000.0])
+for k in range(16):
+    np.testing.assert_allclose(u, stationary + 0.7**k * transient)
+    np.testing.assert_allclose(u.sum(), 1000)
+    if k in (0, 1, 5, 15):
+        print(f"Step {k:2d}:", np.round(u, 4))
+    u = migration @ u
+
+model = np.array([[-1.0, 2.0], [1.0, -2.0]])
+for t in np.linspace(0, 2, 11):
+    f = np.exp(-3 * t)
+    state = (np.array([2.0, 1.0]) + f * np.array([1.0, -1.0])) / 3
+    derivative = f * np.array([-1.0, 1.0])
+    np.testing.assert_allclose(model @ state, derivative, atol=1e-14)
+    np.testing.assert_allclose(state.sum(), 1)
+print("The continuous solution satisfies the ODE and conserves mass.")
+\end{lstlisting}
+
+\section{Symmetric, Hermitian, and Normal Matrices}
+\label{sec:spectral}
+
+\subsection{Complex vectors, adjoints, and unitary matrices}
+For $z=a+\ii b$ with $a,b\in\R$, its conjugate is
+$\bar z=a-\ii b$ and $|z|^2=z\bar z=a^2+b^2$. For a complex
+matrix $A$ define $A\HH=\overline A\T$, also written $A^{\mathsf H}$.
+Conjugation and transposition give $(AB)\HH=B\HH A\HH$.
+For column vectors use the complex inner product
+$\ip{x}{y}=x\HH y$ (linear in the second argument) and
+$\norm{z}^2=z\HH z=\sum_i |z_i|^2$. For $z=(1,\ii)\T$,
+the ordinary transpose gives $z\T z=1+\ii^2=0$, whereas
+\[
+ z\HH z=\cv{1&-\ii}\cv{1\\\ii}=2.
+\]
+Orthogonality is $x\HH y=0$, and an orthonormal set has
+$q_i\HH q_j=\delta_{ij}$. If $Q$ is square with these columns,
+$Q\HH Q=QQ\HH=I$, so it is \emph{unitary}.
+The formulas for projection and orthogonal decomposition extend to
+$\C$ by using $\HH$ in place of $\T$.
+
+A matrix is \emph{Hermitian} when $A\HH=A$. Its diagonal must be
+real and its entries across the diagonal are conjugate pairs,
+as in $H=\cv{2&3+\ii\\3-\ii&5}$. If $Ax=\lambda x$ with $x\ne0$,
+then $x\HH Ax$ equals its own conjugate because $A\HH=A$.
+Since $x\HH x$ is positive, $\lambda=x\HH Ax/(x\HH x)$ is real.
+If also $Ay=\mu y$, then $x\HH Ay=\mu x\HH y$ and
+$(Ax)\HH y=\lambda x\HH y$ are equal. For $\lambda\ne\mu$
+this forces $x\HH y=0$. For $H$ above, for example,
+$\lambda=(7\pm7)/2$ gives eigenvalues $7$ and $0$ since
+$\det H=10-|3+\ii|^2=0$.
+
+\subsection{The spectral theorem and rank-one projectors}
+Take any unit eigenvector $q$ of a Hermitian matrix.
+Its orthogonal complement is invariant, since for $q\HH y=0$,
+$q\HH Ay=(Aq)\HH y=0$. The restriction to this complement is
+again Hermitian. Induction on the dimension, beginning with the
+existence of an eigenvalue over $\C$, produces an orthonormal
+eigenbasis. For real symmetric $A$, the eigenvalues are real and
+the real and imaginary parts of a complex eigenvector solve the
+same real equations, so a real eigenvector can be chosen at each
+step. This proves the real and complex forms of the spectral theorem.
+
+\begin{result}{Orthogonal or unitary diagonalization}
+For real $A=A\T$, one can choose $Q$ real orthogonal and write
+\[
+ A=Q\Lambda Q\T=\sum_i\lambda_i q_i q_i\T .
+\]
+For Hermitian $A$, choose $Q$ unitary and use $Q\HH$ in place of
+$Q\T$. In both cases all $\lambda_i$ are real. Each term applies
+a scalar to the projection onto one eigenvector.
+\end{result}
+
+Repeated eigenvalues permit any orthonormal basis within their
+eigenspaces. Conversely, a real orthogonal eigenbasis with real
+$\Lambda$ gives $A=A\T$. For real symmetric $A$, the orthogonal
+change $x=Qz$ reduces the quadratic form to
+\[
+ x\T Ax=z\T\Lambda z=\sum_i\lambda_i z_i^2.
+\]
+In complex coordinates the corresponding expression is
+$x\HH Ax=\sum_i\lambda_i|z_i|^2$. The eigenvalues are the
+extreme values along the principal directions.
+
+\begin{worked}{Project onto the column spaces of two symmetric matrices}
+For
+\[
+ A_4=\cv{0&1&0&0\\1&0&2&0\\0&2&0&3\\0&0&3&0},
+ \qquad A_3=\cv{0&1&0\\1&0&2\\0&2&0},
+\]
+expansion of the first row and then the first column of its
+minor gives $\det A_4=9$. Its column space is all of $\R^4$,
+so its column-space projector is $I_4$.
+The monic polynomial of $A_3$ is $\lambda(\lambda^2-5)$.
+It has eigenvalues $0,\sqrt5,-\sqrt5$, and the zero eigenspace
+has basis $v=(-2,0,1)\T$. The other two eigenspaces span
+$\Col(A_3)$ by symmetry. Thus the projector onto that plane is
+\[
+ P=I-\frac{vv\T}{v\T v}=\tfrac15\cv{1&0&2\\0&5&0\\2&0&4}.
+\]
+The formula $A_3(A_3\T A_3)^{-1}A_3\T$ requires independent
+columns. The complement construction uses the single normal
+direction and handles this singular case directly.
+\end{worked}
+
+\subsection{Skew-Hermitian, unitary, and normal matrices}
+A matrix is \emph{skew-Hermitian} if $A\HH=-A$. The equality
+$\overline{x\HH Ax}=x\HH A\HH x=-x\HH Ax$ makes the eigenvalues
+purely imaginary or zero. For a real matrix this includes
+skew-symmetric $A\T=-A$. For a unitary matrix every eigenvalue
+has modulus $1$, since $\norm{Av}=\norm{v}$ for each eigenvector.
+
+The wider class of \emph{normal} matrices satisfies
+$A\HH A=AA\HH$. Every Hermitian, skew-Hermitian, and unitary
+matrix is normal. Over $\C$ normal matrices are precisely those
+with a unitary eigenbasis. To see the forward direction, note
+that $B=A-\lambda I$ is normal whenever $A$ is. Then
+$\norm{Bx}^2=\norm{B\HH x}^2$, so $Ax=\lambda x$ implies
+$A\HH x=\bar\lambda x$. It follows that both $A$ and $A\HH$
+leave $x^\perp$ invariant. The restriction is still normal, and
+induction gives a unitary eigenbasis. The converse follows by
+multiplying $Q\Lambda Q\HH$ and its adjoint in either order.
+A real normal matrix can require complex eigenvectors. The
+$90^\circ$ rotation in Section~\ref{sec:eigenvalues} is an example.
+
+\begin{worked}{Skew-symmetric dynamics}
+For
+\[
+ A=\cv{0&-1&0\\1&0&-1\\0&1&0}
+\]
+the monic characteristic polynomial is $\lambda(\lambda^2+2)$.
+Its eigenvalues are $0,\pm\ii\sqrt2$ and one zero eigenvector
+is $(1,0,1)\T$. The matrix $e^{At}$ is orthogonal, since
+$(e^{At})\T=e^{-At}=(e^{At})^{-1}$. Equivalently
+$(u\T u)'=u\T(A\T+A)u=0$. The oscillatory modes have period
+$2\pi/\sqrt2=\pi\sqrt2$, while the zero mode is fixed.
+For nonzero oscillatory component this is the period of the solution.
+\end{worked}
+
+\begin{worked}{Recover a symmetric matrix from three orthogonal directions}
+Let the eigenvalues be $0,c,2$ with vectors
+$x_1=(1,1,1)\T$, $x_2=(1,-1,0)\T$, $x_3=(1,1,-2)\T$.
+The three vectors are pairwise orthogonal. Division by their squared
+lengths gives
+\[
+ A=\frac c2\cv{1&-1&0\\-1&1&0\\0&0&0}
+    +\frac13\cv{1&1&-2\\1&1&-2\\-2&-2&4}.
+\]
+It is symmetric and diagonalizable even when $c=0$ or $c=2$.
+All column sums are zero since $A x_1=0$ and $A$ is symmetric.
+This violates the column-sum requirement of a Markov matrix.
+The eigenvalue $2$ also violates the Markov modulus bound.
+It is positive semidefinite exactly when $c\ge0$ and has a
+null direction for every $c$. $A/2$ is an orthogonal
+projector exactly when $c=0$ or $c=2$, since its eigenvalues
+must lie in $\{0,1\}$.
+\end{worked}
+
+\begin{worked}{Symmetric orthogonal matrices and a non-symmetric counterexample}
+If $A$ is symmetric and orthogonal, then $A\T=A$ and
+$A^2=I$. The eigenvalues are $1,-1$ with any multiplicities
+summing to the matrix order. $P=(A+I)/2$ projects onto the
+$+1$ eigenspace, because $P\T=P$ and $P^2=P$.
+All eigenvalues are positive only for $A=I$.
+
+If the eigenpairs are $(0,(1,2)\T)$ and $(3,(2,1)\T)$
+instead, use
+$S=\cv{1&2\\2&1}$ and $A=S\diag(0,3)S^{-1}=\cv{4&-2\\2&-1}$.
+The directions are not orthogonal. The resulting $A$ is not
+symmetric, so it cannot equal $B\T B$ for a real matrix $B$.
+Nonnegative eigenvalues characterize positive semidefiniteness
+within the symmetric class.
+\end{worked}
+
+\section{Positive Definite Matrices and Quadratic Forms}
+\label{sec:spd}
+
+\subsection{The tests for positive definiteness}
+For a real symmetric $A$, write $q(x)=x\T Ax$. The matrix
+is positive definite if $q(x)>0$ for every nonzero $x$ and positive
+semidefinite if $q(x)\ge0$ for every $x$. Negative definite means
+$-A$ is positive definite. Indefinite means the form takes both
+positive and negative values. For positive definiteness the following
+criteria are equivalent:
+\begin{enumerate}
+ \item All eigenvalues of $A$ are positive.
+ \item Every leading principal minor $\Delta_k=\det A_{1:k,1:k}$
+   is positive.
+ \item Elimination without row exchanges has $n$ positive pivots.
+ \item $x\T Ax>0$ for all $x\ne0$.
+ \item $A=GG\T$ for an invertible lower triangular $G$ with
+   positive diagonal (Cholesky factorization).
+\end{enumerate}
+The equivalence of the eigenvalue and form criteria follows by the
+orthogonal diagonalization from Section~\ref{sec:spectral}.
+If the form is positive, restricting it to the first $k$ coordinates
+gives a positive definite leading submatrix, whose eigenvalue product
+is positive. In fact every principal submatrix is positive definite
+by the same zero-padding argument. In the other direction, put
+$\Delta_0=1$. If the leading minors are nonzero, elimination
+without exchanges is possible and $d_k=\Delta_k/\Delta_{k-1}$.
+This follows from taking the product of the first $k$ pivots in
+each leading submatrix. Thus positive leading minors give positive
+pivots. This test is called Sylvester's criterion.
+
+\subsection{Symmetric elimination and inertia}
+With nonzero pivots, factor $A=LU$ and write $U=DR$ with
+$D=\diag(d_1,\ldots,d_n)$, $R$ unit upper triangular.
+By symmetry, $A=(R\T) D L\T$. The triangular factorization with
+unit lower and unit upper factors is unique because comparing any two
+factorizations makes a unit lower triangular matrix equal to an upper
+triangular one, hence the identity. It follows that $R=L\T$ and
+\[
+ A=LDL\T,\qquad x\T Ax=(L\T x)\T D(L\T x).
+\]
+The transformation $L\T$ is invertible, so positive pivots
+give a positive form. If all $d_i>0$, the matrix
+$G=L\diag(\sqrt{d_i})$ gives $A=GG\T$ with positive diagonal,
+and conversely $x\T GG\T x=\norm{G\T x}^2>0$ for $x\ne0$.
+
+More generally, under an invertible congruence $M\T A M$, the
+numbers of positive, negative, and zero eigenvalues of a symmetric
+matrix are invariant. For example, the number of positive eigenvalues
+is the largest dimension on which the form is positive definite.
+The positive eigenspaces attain this dimension. Any larger subspace
+intersects the sum of the nonpositive eigenspaces in a nonzero vector,
+so cannot be positive definite. An invertible coordinate change preserves
+this dimension, and the argument for the negative count is identical
+using $-A$. This is the law of inertia. When the unpivoted $LDL\T$
+factorization exists, the counts of positive and negative pivots
+equal the counts of positive and negative eigenvalues. A zero
+leading pivot of an indefinite matrix may require an exchange or
+a block pivot. For example $\cv{0&1\\1&0}$ is invertible with
+eigenvalues of opposite signs despite its zero initial diagonal.
+
+\subsection{Two-dimensional examples and level curves}
+For
+$A=\cv{a&b\\b&c}$ and $a\ne0$, completing the square gives
+\[
+ q(x,y)=ax^2+2bxy+cy^2
+ =a\left(x+\frac ba y\right)^2+
+   \left(c-\frac{b^2}{a}\right)y^2 .
+\]
+The coefficients on the right are the two elimination pivots.
+Hence $A$ is positive definite exactly when $a>0$ and
+$ac-b^2>0$. The sign of the determinant alone is insufficient:
+$\diag(-1,-3)$ has positive determinant but negative form.
+The matrix $\cv{5&2\\2&3}$ is positive definite, with leading
+determinants $5,11$, pivots $5,11/5$, and eigenvalues $4\pm\sqrt5$.
+
+\begin{worked}{A valley, a saddle, and a strict minimum}
+Consider the three matrices with the same first row and column:
+\[
+ A_0=\cv{2&6\\6&18},\qquad A_-=\cv{2&6\\6&7},\qquad
+ A_+=\cv{2&6\\6&20}.
+\]
+The form of $A_0$ is $2(x+3y)^2$. Its eigenvalues are $0,20$,
+so it is positive semidefinite with a full line of minima.
+For $A_-$ the form is $2(x+3y)^2-11y^2$. For example it
+equals $-3$ at $(1,-1)$ and $2$ at $(1,0)$. This gives a saddle
+at the origin, also indicated by the negative determinant $-22$.
+For $A_+$ we have
+\[
+ 2x^2+12xy+20y^2=2(x+3y)^2+2y^2,\qquad
+ L=\cv{1&0\\3&1},\quad U=\cv{2&6\\0&2},\quad D=\diag(2,2).
+\]
+Both pivots are positive, so the origin is a strict minimum.
+\end{worked}
+
+In eigenvector coordinates, the positive-level curves of a positive
+definite quadratic in two variables satisfy
+$\lambda_1 z_1^2+\lambda_2 z_2^2=s>0$.
+They are ellipses with axes along the eigenvectors and semiaxis
+lengths $\sqrt{s/\lambda_i}$. The smaller eigenvalue gives the
+longer axis at the same level. In three variables the level surfaces
+are ellipsoids. An indefinite form has rising and falling directions
+through the origin. A semidefinite form may have flat directions
+that are its nullspace.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=1.06cm]
+ \begin{scope}
+ \draw[axisline] (-2.17,0)--(2.29,0) node[right] {$x$};
+ \draw[axisline] (0,-1.62)--(0,1.62) node[above] {$y$};
+ \begin{scope}[rotate=26]
+  \draw[guide] (-2.07,0)--(2.07,0) node[right] {$q_1$};
+  \draw[guide] (0,-1.26)--(0,1.36) node[above right] {$q_2$};
+  \draw[blueplot,thick] (0,0) ellipse (1.76 and .86);
+  \draw[blueplot!70] (0,0) ellipse (1.22 and .60);
+  \draw[blueplot!60] (0,0) ellipse (.66 and .32);
+ \end{scope}
+ \node[font=\small] at (0,-2) {Positive definite levels};
+ \fill (0,0) circle (1.3pt);
+ \end{scope}
+ \begin{scope}[shift={(6.65,0)}]
+ \draw[axisline] (-2.17,0)--(2.3,0) node[right] {$z_1$};
+ \draw[axisline] (0,-1.62)--(0,1.69) node[above] {$z_2$};
+ \draw[guide] (-1.42,-1.42)--(1.42,1.42) (-1.42,1.42)--(1.42,-1.42);
+ \foreach \s in {-1,1}{
+  \draw[blueplot,thick,domain=-1.32:1.32,samples=50]
+   plot ({\s*sqrt(.70+\x*\x)},\x);
+  \draw[redplot,thick,domain=-1.45:1.45,samples=50]
+   plot (\x,{\s*sqrt(.32+\x*\x)});
+ }
+ \fill (0,0) circle (1.3pt);
+ \node[font=\small] at (0,-2) {Indefinite levels};
+ \end{scope}
+\end{tikzpicture}
+\caption{Positive definite level sets surround their minimum. For $z_1^2-z_2^2$, the positive levels (blue) and negative levels (red) open along different axes. The dashed diagonals are the zero level.}
+\label{fig:quadratic-levels}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x={(.91cm,-.27cm)},y={(.64cm,.37cm)},z={(0,.73cm)}]
+ \foreach \sg/\captiontext/\offset in {1/{Bowl $z=x^2+y^2$}/0,
+                                      -1/{Saddle $z=x^2-y^2$}/6.3cm}{
+  \begin{scope}[xshift=\offset]
+   \foreach \fixed in {-1,-.6,-.2,.2,.6,1}{
+    \draw[blueplot!64,thin] plot[domain=-1:1,variable=\s,samples=27]
+         (\s,\fixed,{\s*\s+\sg*\fixed*\fixed});
+    \draw[blueplot!70,thin] plot[domain=-1:1,variable=\s,samples=27]
+         (\fixed,\s,{\fixed*\fixed+\sg*\s*\s});
+   }
+   \draw[axisline] (0,0,0)--(1.59,0,0) node[right] {$x$};
+   \draw[axisline] (0,0,0)--(0,1.58,0) node[right] {$y$};
+   \draw[axisline] (0,0,0)--(0,0,2.20) node[above] {$z$};
+   \node[font=\small] at (0,0,-2.18) {\captiontext};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{Surface meshes in principal coordinates. Along the two principal axes the saddle curves in opposite directions.}
+\end{figure}
+
+\subsection{Hessians and a tridiagonal energy}
+At a stationary point $x_0$ of a twice continuously differentiable
+real function $f$, Taylor expansion gives
+\[
+ f(x_0+h)=f(x_0)+\tfrac12 h\T H(x_0)h+o(\norm{h}^2),
+ \qquad H_{ij}=\frac{\partial^2 f}{\partial x_i\partial x_j}.
+\]
+A positive definite Hessian gives a strict local minimum, since
+$\lambda_{\min}\norm{h}^2$ bounds the quadratic term from below.
+Negative definite gives a strict local maximum and indefinite gives
+a saddle. A semidefinite Hessian needs more information, as
+$x^4$ and $-x^4$ at $x=0$ show. For a symmetric quadratic
+$q(x)=x\T Ax$, the Hessian is $2A$.
+
+\begin{worked}{Three interior points on a line}
+For
+\[
+ T=\cv{2&-1&0\\-1&2&-1\\0&-1&2}
+\]
+the leading determinants are $2,3,4$ and the pivots
+$2,3/2,4/3$. Its eigenvalues are $2-\sqrt2,2,2+\sqrt2$,
+obtained from the polynomial $(\lambda-2)
+[(\lambda-2)^2-2]$. The same positivity follows directly:
+\[
+ x\T Tx=2x_1^2+2x_2^2+2x_3^2-2x_1x_2-2x_2x_3
+       =x_1^2+(x_2-x_1)^2+(x_3-x_2)^2+x_3^2 .
+\]
+These squares correspond to differences with zero boundary
+values at both ends. The expression vanishes only when
+$x_1=x_2=x_3=0$.
+\end{worked}
+
+Finally, $A\T A$ is positive semidefinite for every real rectangular
+$A$, since $x\T A\T Ax=\norm{Ax}^2$. It is positive definite
+exactly when $\Null(A)=\{0\}$. Likewise $AA\T$ is positive
+definite exactly when $A$ has full row rank. A sum of two
+positive definite matrices of the same size is positive definite
+by adding their forms. The inverse of a positive definite
+matrix is positive definite because its eigenvalues are
+positive reciprocals.
+
+\section{Linear Transformations and Changes of Basis}
+\label{sec:linear-maps}
+
+\subsection{What makes a map linear}
+A map $T:V\to W$ between vector spaces is linear if it preserves
+addition and scalar multiplication:
+\[
+ T(v+w)=T(v)+T(w),\qquad T(cv)=cT(v).
+\]
+Together these give $T(cv+dw)=cT(v)+dT(w)$ and $T(0)=0$.
+Every matrix gives a linear map $T(v)=Av$. Its kernel is
+$\ker T=\{v:T(v)=0\}$ and its image is $\im T=\{T(v):v\in V\}$.
+They agree with the nullspace and column space of any representing
+matrix when expressed in the corresponding coordinates.
+If $T:\R^3\to\R^2$, then its standard matrix has two rows and
+three columns, one output vector per input axis.
+For example
+\[
+ T(x,y,z)=(x+2y,z-y),\qquad
+ A=\cv{1&2&0\\0&-1&1}.
+\]
+Composition of linear maps corresponds to matrix multiplication
+in the order of application, with the right factor acting first.
+
+Orthogonal projection onto a fixed line is linear because it is
+multiplication by $aa\T/(a\T a)$. Rotation by $45^\circ$ and
+reflection that changes the vertical coordinate's sign are linear,
+with respective matrices
+\[
+ R_{45}=\tfrac1{\sqrt2}\cv{1&-1\\1&1},\qquad
+ H=\cv{1&0\\0&-1}.
+\]
+Translation $T(v)=v+v_0$ with $v_0\ne0$ sends $0$ to $v_0$
+and so fails linearity. The length map $T(v)=\norm{v}$ also
+fails linearity since $\norm{-v}=\norm{v}$ for nonzero $v$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=1.05cm]
+ \foreach \s/\labeltext/\rot/\sy in {
+  0/{Original point set}/0/1,
+  4.35/{Rotation by $45^\circ$}/45/1,
+  8.7/{Reflection across $x$-axis}/0/-1}{
+  \begin{scope}[shift={(\s,0)}]
+    \draw[axisline] (-1.65,0)--(2,0) node[right,font=\scriptsize] {$x$};
+    \draw[axisline] (0,-1.91)--(0,2.45) node[above,font=\scriptsize] {$y$};
+    \begin{scope}[rotate=\rot,yscale=\sy]
+      \filldraw[fill=blueplot!12,draw=navy,thick]
+       (.20,.20)--(1.49,.20)--(1.49,1.21)--(.845,1.88)--(.20,1.21)--cycle;
+      \draw[navy] (.20,1.21)--(1.49,1.21)
+        (.96,.20)--(.96,.79)--(1.26,.79)--(1.26,.20);
+      \fill[redplot] (.845,1.88) circle (1.55pt);
+    \end{scope}
+    \node[font=\small] at (.18,-2.14) {\labeltext};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{Applying a linear map to the vertices maps each connecting segment to the segment between the transformed vertices. The colored vertex tracks the roof tip.}
+\label{fig:houses}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.98cm,y=.98cm,font=\small]
+ \coordinate (O) at (0,0);
+ \coordinate (V) at (1.65,1.75);
+ \coordinate (W) at (-1.78,.91);
+ \draw[navy!55] (-1.95,-.81)--(2.1,.875) node[right] {Line};
+ \draw[guide] (V)--(2.03,.846);
+ \draw[guide] (W)--(-1.199,-.5);
+ \draw[arrow,greenplot] (O)--(V) node[above] {$v$};
+ \draw[arrow,greenplot] (O)--(W) node[above left] {$w$};
+ \draw[flow] (O)--(2.03,.846) node[pos=.74,below] {$T(v)$};
+ \draw[flow] (O)--(-1.199,-.5) node[below] {$T(w)$};
+ \fill (O) circle (1.5pt) node[below right] {$0$};
+ \begin{scope}[shift={(6.6,0)}]
+  \draw[axisline] (-.73,0)--(3.25,0);
+  \draw[axisline] (0,-.8)--(0,1.83);
+  \draw[arrow,greenplot] (0,0)--(1.42,1.25) node[above left] {$v$};
+  \draw[arrow,redplot] (1.42,1.25)--(2.83,1.25) node[midway,above] {$v_0$};
+  \draw[arrow,blueplot] (0,0)--(2.83,1.25) node[right] {$v+v_0$};
+  \draw[arrow,redplot] (0,0)--(1.41,0) node[below] {$T(0)=v_0$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Projection is linear and keeps the zero vector fixed. A nonzero translation moves both the input and the origin by the same displacement.}
+\end{figure}
+
+\subsection{Coordinates relative to a basis}
+If $v_1,\ldots,v_n$ is a basis of $V$, every $v$ has unique
+coordinates $c_j$ with $v=\sum_j c_jv_j$. In standard coordinates,
+$(3,2,4)\T=3e_1+2e_2+4e_3$ has coordinate column $(3,2,4)\T$.
+For a basis matrix $W=[w_1\ \cdots\ w_n]$ whose columns are in
+standard coordinates, the coordinate relation is
+\[
+ x=Wc,\qquad c=W^{-1}x .
+\]
+The column $x$ and the column $c$ describe the same vector in
+different bases. If $W$ is orthogonal, $c=W\T x$.
+
+Linearity gives $T(v)=\sum_j c_jT(v_j)$, so the images of
+the input basis determine the entire map. If $w_1,\ldots,w_m$
+is the output basis, write $T(v_j)=\sum_i a_{ij}w_i$.
+Column $j$ of the representing matrix is exactly
+$(a_{1j},\ldots,a_{mj})\T$. For input basis $V$ and output
+basis $W$ given in standard coordinates, a standard matrix
+$A$ gives the new matrix $B=W^{-1}AV$:
+\[
+ x=Vc,\qquad y=Ax,\qquad d=W^{-1}y=W^{-1}AVc .
+\]
+When input and output are the same space with the same basis change
+$M$, the formula becomes $B=M^{-1}AM$. This is similarity,
+studied in Section~\ref{sec:jordan}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=13.5mm]
+ \node[box] (c) {Input coordinates\\ $c$};
+ \node[box,right=of c] (x) {Input vector\\ $x$};
+ \node[box,right=of x] (y) {Output vector\\ $y$};
+ \node[box,right=of y] (d) {Output coordinates\\ $d$};
+ \draw[flow] (c)--(x) node[midway,above] {$V$};
+ \draw[flow] (x)--(y) node[midway,above] {$A$};
+ \draw[flow] (y)--(d) node[midway,above] {$W^{-1}$};
+ \draw[flow] (c.south)--++(0,-.50)-|(d.south);
+ \node[fill=white,font=\small] at ($(c.south)!.5!(d.south)+(0,-.5)$)
+   {$B=W^{-1}AV$};
+\end{tikzpicture}
+\caption{To apply a matrix in different bases, first reconstruct the input, apply the standard matrix, and then express the output in its chosen basis.}
+\end{figure}
+
+\begin{worked}{Two matrices for the same $45^\circ$ projection}
+For projection onto $\Span\{(1,1)\T\}$, choose input and output
+basis $v_1=(1,1)\T$, $v_2=(-1,1)\T$. Their images are $v_1$
+and $0$, so the matrix in that basis is $\diag(1,0)$.
+In standard coordinates,
+\[
+ P e_1=P e_2=\tfrac12\cv{1\\1},
+ \qquad P=\tfrac12\cv{1&1\\1&1}.
+\]
+With $V=[v_1\ v_2]$, $PV=V\diag(1,0)$ verifies the two
+representations are similar. If an operator has a full eigenbasis,
+the same construction always yields a diagonal matrix of its eigenvalues.
+\end{worked}
+
+\begin{worked}{The derivative from degree at most two to degree at most one}
+Choose $(1,t,t^2)$ for the input basis and $(1,t)$ for the
+output basis. The derivative sends $1$ to $0$, $t$ to $1$,
+and $t^2$ to $2t$, giving
+\[
+ \frac{\mathrm d}{\mathrm dt}(c_1+c_2t+c_3t^2)=c_2+2c_3t,\qquad
+ \cv{0&1&0\\0&0&2}\cv{c_1\\c_2\\c_3}=\cv{c_2\\2c_3}.
+\]
+Its kernel is the constants and its image is all polynomials of
+degree at most one. Rank $2$ plus nullity $1$ equals the input
+dimension $3$.
+\end{worked}
+
+\section{Similarity and Jordan Form}
+\label{sec:jordan}
+
+\subsection{Similar matrices and their invariants}
+Two square matrices are similar if $B=M^{-1}AM$ for some
+invertible $M$. They represent the same linear transformation
+when the two bases use coordinates related by $x=M c$.
+From $\lambda I-B=M^{-1}(\lambda I-A)M$, they have the same
+characteristic polynomial and hence the same eigenvalues, trace,
+and determinant. Also $(B-\lambda I)^k=M^{-1}(A-\lambda I)^kM$,
+so the ranks and nullities of these powers are invariants.
+If $Ax=\lambda x$, then $M^{-1}x$ is an eigenvector of $B$.
+
+\begin{worked}{A symmetric matrix in a skew basis}
+Take
+\[
+ A=\cv{2&1\\1&2},\qquad M=\cv{1&4\\0&1},\qquad
+ M^{-1}=\cv{1&-4\\0&1}.
+\]
+Then
+\[
+ B=M^{-1}AM=\cv{1&-4\\0&1}\cv{2&9\\1&6}=\cv{-2&-15\\1&6}.
+\]
+Although $B$ is nonsymmetric, both matrices have trace $4$,
+determinant $3$, and eigenvalues $3,1$.
+The eigenvectors $(1,1)\T$, $(-1,1)\T$ of $A$ become
+$(-3,1)\T$, $(-5,1)\T$ for $B$.
+Both matrices are similar to $\diag(3,1)$. Similarity by a
+general $M$ preserves eigenvalues but can change angles.
+\end{worked}
+
+\subsection{Repeated eigenvalues and generalized eigenvectors}
+For two repeated eigenvalues equal to $4$, the scalar matrix
+$4I_2$ forms its own similarity class, since $M^{-1}(4I_2)M=4I_2$.
+Another class contains
+\[
+ J_2(4)=\cv{4&1\\0&4},\qquad
+ B=\cv{5&1\\-1&3},\qquad C=\cv{4&0\\17&4}.
+\]
+A matrix $\cv{a&b\\c&8-a}$ has the repeated eigenvalue $4$
+when its determinant is $16$. For each non-scalar example,
+$N=A-4I$ has $N^2=0$ and $N\ne0$. Choose a vector $v_2$
+with $Nv_2\ne0$, and put $v_1=Nv_2$. Then
+\[
+ (A-4I)v_1=0,\quad (A-4I)v_2=v_1,\quad
+ A[v_1\ v_2]=[v_1\ v_2]J_2(4).
+\]
+The pair is independent, since a multiple of $v_1$ is killed by
+$N$ and $v_2$ is not. For $B$, use $v_2=e_2$ and
+$v_1=(1,-1)\T$. For $C$, use $v_2=e_1$ and $v_1=17e_2$.
+These are chains of a true eigenvector followed by a generalized
+eigenvector.
+
+A Jordan block of size $s$ is $J_s(\lambda)=\lambda I_s+N_s$,
+where $N_s$ has ones on the first superdiagonal and zeros elsewhere.
+Its chain satisfies $(A-\lambda I)v_1=0$ and
+$(A-\lambda I)v_j=v_{j-1}$ for $j=2,\ldots,s$. Each block
+contributes one independent eigenvector. The Jordan theorem states
+that over $\C$ every square matrix is similar to a block diagonal
+matrix $\diag(J_{s_1}(\lambda_1),\ldots,J_{s_q}(\lambda_q))$.
+Within the blocks for a given $\lambda$, the total size is the
+algebraic multiplicity and the block count is the geometric
+multiplicity. Diagonalization is the case in which all blocks have
+size one. Over $\R$, the same Jordan blocks with real entries
+suffice when the characteristic polynomial splits into real roots.
+
+\begin{worked}{Different Jordan structures with the same eigenvalues and rank}
+Compare the nilpotent matrices
+\[
+ N_1=\cv{0&1&0&0\\0&0&1&0\\0&0&0&0\\0&0&0&0},
+ \quad
+ N_2=\cv{0&1&7&0\\0&0&1&0\\0&0&0&0\\0&0&0&0},
+ \quad
+ N_3=\cv{0&1&0&0\\0&0&0&0\\0&0&0&1\\0&0&0&0}.
+\]
+They all have four zero eigenvalues, rank $2$, and a
+two-dimensional eigenspace. $N_1$ has block sizes $3,1$.
+For $N_2$ the ordered chain $e_1,e_2+7e_1,e_3$ together
+with $e_4$ gives the same form. $N_3$ has block sizes $2,2$.
+Here $N_3^2=0$ while $N_1^2\ne0$, so the two forms
+cannot be similar. More generally, on the generalized eigenspace
+for $\lambda$, a size-$s$ block contributes $\min(s,k)$ to
+$\dim\Null((A-\lambda I)^k)$. The increments of these nullities
+count the blocks of size at least $k$, determining the block lengths.
+\end{worked}
+
+\subsection{Why the chains exist}
+To see the decomposition behind the Jordan theorem, first triangularize
+$A$ over $\C$. Choose an eigenvector as the first basis vector and
+triangularize the remaining lower-right block by induction.
+For the resulting triangular matrix with diagonal $\lambda_1,\ldots,\lambda_n$,
+the factor $(A-\lambda_j I)$ in that basis maps the first $j$
+coordinate directions into the first $j-1$. Applying the commuting
+factors from $j=n$ down to $1$ proves
+$\prod_{j=1}^n(A-\lambda_j I)=0$ (Cayley--Hamilton).
+
+Factor the polynomial as $p=\prod_i p_i$ with
+$p_i(t)=(t-\mu_i)^{m_i}$ for distinct $\mu_i$.
+The factors are pairwise coprime, so the polynomial Euclidean
+algorithm gives polynomials $g_i$ such that
+$\sum_i g_i(p/p_i)=1$. The operators $E_i=g_i(A)(p/p_i)(A)$
+sum to the identity, have image in $\Null(p_i(A))$, and annihilate
+$\Null(p_j(A))$ for $j\ne i$. Applying the sum identity on each
+kernel proves that $E_i$ acts as the identity there. Thus the whole
+space splits into these generalized eigenspaces, on each of which
+$N=A-\mu_i I$ is nilpotent.
+
+To make chains for a nilpotent $N$, induct on dimension.
+When $N$ is zero any basis consists of one-element chains.
+Otherwise first take a chain basis for the restriction of $N$
+to its proper image. Extend each chain by one preimage of its
+top vector under $N$. The top vectors are independent modulo
+$N(\im N)$ because the latter is spanned by the lower vectors
+of the image chains. Applying $N$ to any dependence among the
+extended vectors and the original image basis proves that the
+new vectors are independent modulo $\im N$. The span of the extended
+chains now maps onto $\im N$. Every remaining vector differs from
+a vector in that span by a vector of $\Null(N)$, so complete the
+basis by adding independent one-element chains from the kernel.
+This gives a Jordan basis on each generalized eigenspace.
+
+\subsection{Powers, exponentials, and stability with defective matrices}
+Since $\lambda I$ and $N_s$ commute and $N_s^s=0$,
+\[
+ J_s(\lambda)^k=\sum_{j=0}^{\min(k,s-1)}\binom{k}{j}
+                      \lambda^{k-j}N_s^j,\qquad
+ e^{tJ_s(\lambda)}=e^{\lambda t}\sum_{j=0}^{s-1}\frac{t^jN_s^j}{j!}.
+\]
+At $\lambda=0$, matrix powers vanish once $k\ge s$.
+Otherwise the extra factors in the powers have at most polynomial
+growth in $k$ times $\lambda^k$. A geometric decay dominates any
+fixed polynomial, proving the strict discrete stability criterion
+from Section~\ref{sec:eigenvalues}. The same argument gives strict
+continuous stability when all real parts are negative.
+On a decay boundary, a block of size one gives a bounded constant
+or oscillation. A larger block can produce polynomial growth.
+For example
+\[
+ e^{tJ_2(0)}=\cv{1&t\\0&1},\qquad
+ J_2(1)^k=\cv{1&k\\0&1}.
+\]
+These formulas explain the role of the generalized eigenvectors
+in the long-time behavior of the original system.
+
+\section{Fourier Series, Fourier Matrices, and the FFT}
+\label{sec:fourier}
+
+\subsection{Fourier series as a projection}
+For real $2\pi$-periodic functions with finite squared integral,
+use
+\[
+ \ip{f}{g}=\int_0^{2\pi}f(t)g(t)\dd t,\qquad
+ \norm f^2=\int_0^{2\pi}|f(t)|^2\dd t .
+\]
+Functions that differ at finitely many points have the same
+integrals and projections. More generally in the square-integrable
+space we identify functions equal almost everywhere.
+The functions $1,\cos kt,\sin kt$ ($k=1,2,\ldots$) are
+orthogonal. For example
+$\int_0^{2\pi}\sin t\cos t\,\mathrm dt
+=[\tfrac12\sin^2 t]_0^{2\pi}=0$. Products of distinct
+frequencies reduce to sines or cosines of sums and differences
+using the trigonometric product identities, and the integral
+of each nonzero integer frequency over the period is zero.
+The squared norms are $2\pi$ for $1$ and $\pi$ for each
+sine and cosine of positive integer frequency.
+
+As in projection onto orthogonal column vectors, divide the inner
+product of $f$ against each basis function by that function's
+squared norm. The best approximation in the span through frequency
+$K$ is
+\[
+\begin{aligned}
+ f_K(t)&=a_0+\sum_{k=1}^K (a_k\cos kt+b_k\sin kt),\\
+ a_0&=\frac1{2\pi}\int_0^{2\pi} f(t)\dd t,\qquad
+ a_k=\frac1\pi\int_0^{2\pi} f(t)\cos kt\dd t,\qquad
+ b_k=\frac1\pi\int_0^{2\pi} f(t)\sin kt\dd t.
+\end{aligned}
+\]
+Here $a_0$ is the average value. In the alternate convention
+the constant is written $a_0/2$ and that coefficient is
+twice the average. The residual is orthogonal to the entire
+finite span. The normalized basis functions
+$1/\sqrt{2\pi},\cos kt/\sqrt{\pi},\sin kt/\sqrt{\pi}$ give
+coefficients directly by inner products, as in $Q\T b$.
+Successively adding frequencies lowers the squared residual by
+the squared norms of the new orthogonal components.
+For square-integrable $f$ the series converges in squared integral
+mean. For piecewise smooth $f$, pointwise limits at jumps are
+the averages of the one-sided limits. The projection formula
+itself only uses the finite-dimensional argument and remains valid
+even where pointwise convergence is irrelevant.
+
+\begin{worked}{Project a square wave onto a few harmonics}
+Let $f(t)=1$ on $(0,\pi)$ and $-1$ on $(\pi,2\pi)$, extended
+periodically. Integrating shows $a_0=a_k=0$. For the sine terms,
+\[
+ b_k=\frac1\pi\left(\int_0^\pi\sin kt\dd t-
+                     \int_\pi^{2\pi}\sin kt\dd t\right)
+     =\frac{2[1-(-1)^k]}{\pi k}.
+\]
+Even harmonics vanish and odd harmonics decay as $1/k$.
+For example $f_5=(4/\pi)(\sin t+\sin(3t)/3+\sin(5t)/5)$.
+The finite sum is continuous. It rounds off the jumps and
+overshoots near them, while reducing the integrated squared error.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=1.15cm]
+ \draw[axisline] (-.22,0)--(6.66,0) node[right] {$t$};
+ \draw[axisline] (0,-1.48)--(0,1.62) node[above] {$f(t)$};
+ \draw[guide] (3.14159,-1.12)--(3.14159,1.12);
+ \draw[blueplot,thick] (0,1)--(3.14159,1) (3.14159,-1)--(6.28318,-1);
+ \draw[redplot,thick] plot[domain=0:6.28318,samples=170]
+    (\x,{4/pi*(sin(deg(\x))+sin(deg(3*\x))/3+sin(deg(5*\x))/5)});
+ \foreach \x/\t in {3.14159/\pi,6.28318/2\pi}
+   \draw (\x,.046)--(\x,-.046) node[below=2pt] {$\t$};
+ \draw[black!70] (.035,1)--(-.035,1) node[left] {$1$};
+ \draw[black!70] (.035,-1)--(-.035,-1) node[left] {$-1$};
+ \draw[blueplot,thick] (4.23,1.18)--(4.62,1.18)
+    node[right,font=\small] {Square wave};
+ \draw[redplot,thick] (4.23,.79)--(4.62,.79)
+    node[right,font=\small] {$f_5$};
+\end{tikzpicture}
+\caption{Fourier projection of one period of the square wave using the first, third, and fifth sine harmonics.}
+\label{fig:fourier-series}
+\end{figure}
+
+\subsection{Roots of unity and the discrete Fourier matrix}
+For a length-$n$ vector use indices $0,\ldots,n-1$ and define
+\[
+ \omega_n=e^{2\pi\ii/n}=\cos(2\pi/n)+\ii\sin(2\pi/n),\qquad
+ (W_n)_{jk}=\omega_n^{jk},\qquad F_n=\frac{1}{\sqrt n}W_n.
+\]
+The numbers $\omega_n^j$ are the $n$ distinct $n$th roots of
+unity, spaced $2\pi/n$ apart. A power of $\omega_n$ is periodic
+in its exponent modulo $n$. Thus
+\[
+ W_4=\cv{1&1&1&1\\1&\ii&\ii^2&\ii^3\\1&\ii^2&\ii^4&\ii^6\\
+              1&\ii^3&\ii^6&\ii^9}
+     =\cv{1&1&1&1\\1&\ii&-1&-\ii\\1&-1&1&-1\\1&-\ii&-1&\ii},
+ \qquad F_4=\tfrac12 W_4.
+\]
+Each entry has unit magnitude before scaling. For columns $j,k$
+of $W_n$ the inner product is $\sum_{\ell=0}^{n-1}\omega_n^{(k-j)\ell}$.
+For $j=k$ this is $n$. Otherwise it is a finite geometric
+series with ratio $r\ne1$ and $r^n=1$, hence zero. For instance
+the first and third columns of $W_4$ give $1-1+1-1=0$.
+Consequently
+\[
+ W_n\HH W_n=n I,\qquad F_n\HH F_n=I,\qquad
+ W_n^{-1}=\tfrac1n W_n\HH,\qquad F_n^{-1}=F_n\HH .
+\]
+The Fourier basis is orthonormal after normalization. If we
+choose the columns of $F_n$ as basis vectors, the coordinate
+column of $x$ is $F_n\HH x$ and synthesis is $F_n c$.
+Evaluating $W_n x$ uses the positive sign in the exponential.
+The inverse uses the negative sign with scale $1/n$.
+The matrix $W_n$ is symmetric because $jk=kj$. For $n>2$
+the entries are not all real, so $W_n$ is not Hermitian.
+The Fourier samples also have a polynomial interpretation:
+if $g(t)=\sum_{k=0}^{n-1}c_k e^{\ii k t}$, then $W_n c$
+evaluates $g$ at $t_j=2\pi j/n$. The inverse recovers the
+coefficients from these $n$ samples. This is the finite-vector
+counterpart of recovering Fourier-series coefficients by integration.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.49]
+ \draw[axisline] (-1.52,0)--(1.65,0) node[right] {$\operatorname{Re}$};
+ \draw[axisline] (0,-1.25)--(0,1.42) node[above] {$\operatorname{Im}$};
+ \draw[navy!65] (0,0) circle (1);
+ \foreach \k/\p in {0/above right,1/above right,2/above left,
+                     3/below left,4/below left,5/below right}{
+  \draw[guide] (0,0)--({60*\k}:1);
+  \fill[blueplot] ({60*\k}:1) circle (1.75pt)
+    node[\p,font=\small] {$\omega_6^{\k}$};
+ }
+ \draw[arrow,redplot,thin] (.42,0) arc (0:60:.42);
+ \node[redplot,font=\scriptsize] at (.48,.24) {$\pi/3$};
+\end{tikzpicture}
+\caption{Six roots of unity. The phase increases counterclockwise with the positive exponential convention.}
+\end{figure}
+
+\subsection{Even--odd factorization and butterfly calculations}
+For $n=2m$, let $P$ permute the input into even-indexed followed
+by odd-indexed entries. This means
+$Px=(x_0,x_2,\ldots,x_{n-2},x_1,x_3,\ldots,x_{n-1})\T$.
+Let $E=W_m x_{\mathrm{even}}$, $O=W_m x_{\mathrm{odd}}$.
+Because $\omega_n^2=\omega_m$, splitting the sum for
+$X_j=(W_nx)_j$ gives
+\[
+ X_j=E_j+\omega_n^j O_j,\qquad
+ X_{j+m}=E_j-\omega_n^j O_j,\qquad 0\le j<m.
+\]
+The sign change comes from $\omega_n^m=-1$. The same twiddle
+product $\omega_n^j O_j$ is used for both outputs. In matrices,
+\[
+ W_n=\cv{I_m&D\\ I_m&-D}\cv{W_m&0\\0&W_m}P,
+ \qquad D=\diag(1,\omega_n,\omega_n^2,\ldots,\omega_n^{m-1}).
+\]
+For normalized $F_n$, replace the two blocks by $F_m$
+and multiply the butterfly block by $1/\sqrt2$.
+For $n=64$ the first step replaces a $64^2$ direct cost by
+$2(32^2)+32$ multiplications before using the recursion again.
+For $n=2^p$ the nominal twiddle count is $M(n)=2M(n/2)+n/2$,
+$M(1)=0$, hence $M(n)=(n/2)\log_2 n$.
+For $64$ this is $32\cdot6=192$, and for $1024$ it is
+$5\cdot1024=5120$ instead of $1024^2$. This count includes
+trivial factors such as $1$. Computing the sum and difference
+takes $n$ additions per stage and $n\log_2 n$ total.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+ \node[box] (E) at (0,1.7) {$E_j$};
+ \node[box] (O) at (0,0) {$O_j$};
+ \node[box] (D) at (2.6,0) {$D_jO_j$};
+ \node[box] (P) at (7.1,1.7) {$X_j=E_j+D_jO_j$};
+ \node[box] (M) at (7.1,0) {$X_{j+m}=E_j-D_jO_j$};
+ \node[vertex] (S) at (5.1,1.7) {$+$};
+ \node[vertex] (T) at (5.1,0) {$-$};
+ \draw[flow] (O)--(D) node[midway,above] {$D_j=\omega_n^j$};
+ \draw[flow] (E)--(S);
+ \draw[flow] (E.east)--(T);
+ \draw[arrow,violetplot] (D.east)--(S);
+ \draw[arrow,violetplot] (D.east)--(T);
+ \draw[flow] (S)--(P);
+ \draw[flow] (T)--(M);
+\end{tikzpicture}
+\caption{One radix-two butterfly uses a single twiddle product and returns the sum and difference with $E_j$.}
+\label{fig:butterfly}
+\end{figure}
+
+\begin{worked}{One radix-two split at length four}
+For $x=(1,2,3,4)\T$, the two length-two transforms are
+$E=(4,-2)\T$ and $O=(6,-2)\T$. Combining with $D=\diag(1,\ii)$
+gives $X=(10,-2-2\ii,-2,-2+2\ii)\T$. This is $W_4 x$.
+The normalized transform gives $X/2$.
+\end{worked}
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+The script uses the same positive exponential in the recursive
+algorithm and in a direct matrix product. It also checks that the
+conjugate-and-scale inverse recovers the input.
+\begin{lstlisting}[style=labpython,caption={fft.py}]
+"""A radix-two positive-exponent FFT (requires NumPy)."""
+
+import numpy as np
+
+
+def fft_positive(samples):
+    x = np.asarray(samples, dtype=complex)
+    if x.ndim != 1 or x.size < 1 or x.size & (x.size - 1):
+        raise ValueError("Expected a one-dimensional power-of-two length.")
+    if x.size == 1:
+        return x.copy()
+    even = fft_positive(x[::2])
+    odd = fft_positive(x[1::2])
+    twiddle = np.exp(2j * np.pi * np.arange(x.size // 2) / x.size)
+    shifted = twiddle * odd
+    return np.concatenate([even + shifted, even - shifted])
+
+
+if __name__ == "__main__":
+    x = np.array([1, 2, 3, 4], dtype=float)
+    n = x.size
+    indices = np.arange(n)
+    direct = np.exp(2j * np.pi * np.outer(indices, indices) / n)
+    transformed = fft_positive(x)
+    recovered = fft_positive(transformed.conj()).conj() / n
+    np.testing.assert_allclose(transformed, direct @ x, atol=1e-12)
+    np.testing.assert_allclose(transformed, [10, -2 - 2j, -2, -2 + 2j])
+    np.testing.assert_allclose(recovered, x, atol=1e-12)
+    print("W_4 x =", transformed)
+    print("Recovered x =", np.real_if_close(recovered))
+\end{lstlisting}
+
+\section{The Singular Value Decomposition}
+\label{sec:svd}
+
+\subsection{An orthonormal basis on each side of a matrix}
+For any $A\in\R^{m\times n}$ of rank $r$, the singular value
+decomposition (SVD) is
+\begin{equation}
+ \begin{gathered}
+ A=U\Sigma V\T,\qquad U\T U=I_m,\qquad V\T V=I_n,\\
+ \Sigma=\cv{\diag(\sigma_1,\ldots,\sigma_r)&0\\0&0}_{m\times n},
+ \qquad \sigma_1\ge\cdots\ge\sigma_r>0 .
+ \end{gathered}
+ \label{eq:svd}
+\end{equation}
+$V$ changes from the standard input basis to the right-singular
+directions via $V\T$, $\Sigma$ stretches or kills those coordinates,
+and $U$ reconstructs the output in the left-singular directions.
+For $i\le r$,
+\[
+ Av_i=\sigma_i u_i,\qquad A\T u_i=\sigma_i v_i .
+\]
+There is no mixing between these coordinate axes. Columns beyond
+$r$ satisfy $Av_i=0$ or $A\T u_i=0$, on the input or output side.
+The orthonormal bases of the four subspaces are
+\begin{center}
+\begin{tabular}{@{}ll@{\quad}ll@{}}
+\toprule
+Input subspace & Basis & Output subspace & Basis\\
+\midrule
+$\Col(A\T)$ & $v_1,\ldots,v_r$ & $\Col(A)$ & $u_1,\ldots,u_r$\\
+$\Null(A)$ & $v_{r+1},\ldots,v_n$ &
+$\Null(A\T)$ & $u_{r+1},\ldots,u_m$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To construct the factors, diagonalize the symmetric positive
+semidefinite $A\T A$. Its orthonormal eigenvectors form $V$,
+and its positive eigenvalues are $\sigma_i^2$. Define
+$u_i=Av_i/\sigma_i$ for $i\le r$. Their dot products are
+\[
+ u_i\T u_j=\frac{v_i\T A\T A v_j}{\sigma_i\sigma_j}
+          =\frac{\sigma_j^2}{\sigma_i\sigma_j}\delta_{ij}=\delta_{ij}.
+\]
+The remaining $v_i$ belong to $\Null(A\T A)=\Null(A)$.
+The range of $A$ is spanned by the $u_i$ already found, so
+complete them by an orthonormal basis of $\Null(A\T)$.
+The relation $AV=U\Sigma$ then gives \eqref{eq:svd}. In particular,
+\[
+ A\T A=V(\Sigma\T\Sigma)V\T,\qquad
+ AA\T=U(\Sigma\Sigma\T)U\T .
+\]
+Using $Av_i/\sigma_i$ pairs the signs of $u_i,v_i$ for each
+nonzero singular value. For repeated singular values, the same
+chosen orthonormal basis within the repeated subspace must be
+used on both sides through this formula. The complex case uses
+adjoints and unitary factors.
+
+The matrices $A\T A$ and $AA\T$ share all positive eigenvalues
+with multiplicity and can have different counts of zeros.
+More generally, for $X\in\F^{m\times n}$ and $Y\in\F^{n\times m}$,
+block elimination of $\cv{I_m&X\\tY&I_n}$ in two orders gives
+\[
+ \det(I_m-tXY)=\det(I_n-tYX).
+\]
+Thus their nonzero eigenvalues agree with algebraic multiplicity.
+For a nonzero $\lambda$, $Y$ takes a $\lambda$-eigenvector of
+$XY$ to a nonzero one of $YX$, because $(YX)(Yv)=Y(XYv)=\lambda Yv$. This provides the corresponding
+eigenspace relation.
+
+\subsection{Two exact examples and a change of rank}
+\begin{worked}{A square matrix with two unequal stretches}
+For
+\[
+ A=\cv{4&4\\-3&3},\qquad
+ A\T A=\cv{25&7\\7&25},\qquad AA\T=\cv{32&0\\0&18},
+\]
+the right singular vectors can be $v_1=(1,1)\T/\sqrt2$ and
+$v_2=(-1,1)\T/\sqrt2$. Then $Av_1=\sqrt{32}\,e_1$ and
+$Av_2=\sqrt{18}\,e_2$. Hence
+\[
+ A=I_2\cv{\sqrt{32}&0\\0&\sqrt{18}}
+    \frac1{\sqrt2}\cv{1&1\\-1&1}.
+\]
+If $v_2=(1,-1)\T/\sqrt2$ is chosen instead, $u_2$ must be
+$-e_2$ to preserve the equality. This is why independent sign
+choices from the two Gram eigenproblems need a pairing step.
+\end{worked}
+
+\begin{worked}{A rank-one matrix}
+For
+\[
+ A=\cv{4&3\\8&6}=\cv{1\\2}\cv{4&3},\qquad
+ A\T A=\cv{80&60\\60&45},
+\]
+the eigenvalues of $A\T A$ are $125,0$. The single positive
+singular value is $\sqrt{125}=5\sqrt5$, and
+\[
+ A=\frac1{\sqrt5}\cv{1&2\\2&-1}\cv{5\sqrt5&0\\0&0}
+                   \cv{0.8&0.6\\0.6&-0.8}.
+\]
+The first row of the last factor is $v_1\T$ and the second
+is $v_2\T$. The input row and null directions are $(4,3)\T$
+and $(3,-4)\T$. The output column and left-null directions
+are $(1,2)\T$ and $(2,-1)\T$. The matrix sends the first
+input direction to the first output direction and kills the second.
+\end{worked}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.04cm,y=1.04cm]
+ \draw[axisline] (-2.1,0)--(2.2,0);
+ \draw[axisline] (0,-1.68)--(0,1.89);
+ \draw[guide] (-1.68,-1.26)--(1.87,1.4025);
+ \draw[guide] (-1.10,1.4667)--(1.10,-1.4667);
+ \draw[arrow,blueplot] (0,0)--(1.28,.96) node[pos=.92,below right] {$v_1$};
+ \draw[arrow,violetplot] (0,0)--(.78,-1.04) node[pos=.91,left] {$v_2$};
+ \node[font=\small] at (0,-2.0) {Input $\R^2$};
+ \draw[flow] (2.26,.53)--(4.51,.53) node[midway,above] {$A$};
+ \begin{scope}[shift={(6.64,0)}]
+ \draw[axisline] (-2.02,0)--(2.03,0);
+ \draw[axisline] (0,-1.68)--(0,1.89);
+ \draw[guide] (-.94,-1.88)--(.91,1.82);
+ \draw[guide] (-1.76,.88)--(1.83,-.915);
+ \draw[arrow,blueplot] (0,0)--(.76,1.52) node[pos=.88,right] {$u_1$};
+ \draw[arrow,violetplot] (0,0)--(1.21,-.605) node[pos=.95,below] {$u_2$};
+ \fill[redplot] (0,0) circle (1.7pt) node[below left] {$Av_2=0$};
+ \node[font=\small] at (0,-2.0) {Output $\R^2$};
+ \end{scope}
+ \node[font=\small,navy] at (3.33,.02) {$Av_1=\sigma_1u_1$};
+\end{tikzpicture}
+\caption{Four orthogonal directions for the rank-one example. The arrows show directions schematically. Only the input component along $v_1$ is transmitted.}
+\end{figure}
+
+When $\Sigma=\diag(3,2)$ for a $2\times2$ decomposition,
+rank is $2$. Replacing the $2$ with $0$ and retaining both bases
+gives $\widetilde A=3u_1v_1\T$, rank $1$ and nullspace
+$\Span\{v_2\}$. A displayed negative diagonal value such as
+$-5$ can participate in a signed factorization, but its singular
+value is $5$. Put the sign in the corresponding vector, then
+reorder the components if necessary. In a $3\times2$ SVD the
+same diagonal is represented with a third zero row.
+For symmetric $A=Q\Lambda Q\T$, the singular values are
+$|\lambda_i|$, and the sign of a negative eigenvalue goes in
+one singular-vector factor. For positive semidefinite $A$, the
+eigendecomposition already provides an SVD after ordering.
+
+\subsection{Low-rank approximation and conditioning}
+Keeping only the first $r$ columns of $U,V$ gives the compact
+form
+\[
+ A=U_r\Sigma_r V_r\T=\sum_{i=1}^r\sigma_i u_i v_i\T,
+ \qquad \Sigma_r=\diag(\sigma_1,\ldots,\sigma_r).
+\]
+For $0\le k\le r$, keep the first $k$ terms to obtain $A_k$.
+The Frobenius norm is
+$\norm A_F=(\sum_{ij}|a_{ij}|^2)^{1/2}$ and the spectral norm
+is $\norm A_2=\max_{\norm x=1}\norm{Ax}$.
+Orthogonal multiplications preserve both. Directly from the
+discarded diagonal entries,
+\[
+ \norm{A-A_k}_2=\sigma_{k+1},\qquad
+ \norm{A-A_k}_F^2=\sum_{j>k}\sigma_j^2 ,
+\]
+where $\sigma_{r+1}=0$. Both are the least errors over rank
+at most $k$ (Eckart--Young). For the spectral bound when $k<r$,
+any such $B$ kills some unit $x$ in the $(k+1)$-dimensional
+span of $v_1,\ldots,v_{k+1}$. Then
+$\norm{(A-B)x}=\norm{Ax}\ge\sigma_{k+1}$.
+For the Frobenius bound, let $P$ project onto $\Col(B)$. Column by
+column, $\norm{A-B}_F^2\ge\norm{(I-P)A}_F^2$.
+In the right-singular basis the latter equals
+$\sum_i\sigma_i^2(1-\norm{Pu_i}^2)$. Each
+$\norm{Pu_i}^2$ lies in $[0,1]$ and their sum over a full basis
+is $\tr P=\rank P\le k$. The weighted sum captured is
+largest when that budget is spent on the $k$ largest squared
+singular values. This proves the second bound.
+
+Geometrically, the unit sphere is mapped by $A$ to ellipsoidal
+directions with semiaxes $\sigma_i u_i$, with zero stretches
+collapsing the corresponding dimensions.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+ \draw[axisline] (-1.82,0)--(1.84,0) node[right] {$v_1$};
+ \draw[axisline] (0,-1.35)--(0,1.53) node[above] {$v_2$};
+ \draw[blueplot,thick] (0,0) circle (1);
+ \fill[blueplot] (1,0) circle (1.6pt);
+ \fill[blueplot] (0,1) circle (1.6pt);
+ \draw[flow] (2.32,.44)--(4.51,.44) node[midway,above] {$A$};
+ \begin{scope}[shift={(7.02,0)}]
+ \draw[axisline] (-2.25,0)--(2.33,0) node[right] {$u_1$};
+ \draw[axisline] (0,-1.35)--(0,1.53) node[above] {$u_2$};
+ \draw[blueplot,thick] (0,0) ellipse (1.85 and .80);
+ \fill[blueplot] (1.85,0) circle (1.65pt) node[above right] {$\sigma_1$};
+ \fill[blueplot] (0,.80) circle (1.65pt) node[above right] {$\sigma_2$};
+ \end{scope}
+\end{tikzpicture}
+\caption{A unit circle in the input singular directions becomes an ellipse along the output singular directions. When $\sigma_2=0$, it collapses to a segment.}
+\end{figure}
+For a full-rank square
+matrix the largest and smallest stretches give
+$\norm A_2=\sigma_1$, $\norm{A^{-1}}_2=1/\sigma_n$ and the
+condition number $\kappa_2(A)=\sigma_1/\sigma_n$. For
+example, a small perturbation $\delta b$ in $Ax=b$ gives
+$\delta x=A^{-1}\delta b$ and
+\[
+ \frac{\norm{\delta x}}{\norm x}\le
+ \kappa_2(A)\frac{\norm{\delta b}}{\norm b}
+\]
+when $b\ne0$. Singular values of $A\T A$ are the squares
+of the singular values of $A$, so forming the normal-equation
+matrix squares the condition number when $A$ has full column rank.
+
+\section{One-Sided Inverses and the Pseudoinverse}
+\label{sec:pinv}
+
+\subsection{Left, right, and two-sided inverses}
+For $A\in\R^{m\times n}$, a left inverse $L$ satisfies
+$LA=I_n$ and a right inverse $R$ satisfies $AR=I_m$.
+If $A$ has full column rank $n$, then $A\T A$ is invertible
+and
+\[
+ L=(A\T A)^{-1}A\T,\qquad
+ LA=I_n,\quad AL=P_{\Col(A)} .
+\]
+A left inverse implies $\Null(A)=\{0\}$, since $Ax=0$ gives
+$x=LAx=0$. Thus it exists exactly in full column rank.
+A consistent right-hand side yields the unique solution
+$x=Lb$. For other right-hand sides, $Lb$ is the least-squares
+coefficient vector.
+
+If $A$ has full row rank $m$, then $AA\T$ is invertible and
+\[
+ R=A\T(AA\T)^{-1},\qquad
+ AR=I_m,\quad RA=P_{\Col(A\T)} .
+\]
+A right inverse makes every $b$ attainable by $x=Rb$, which
+requires full row rank. When $n>m$, all solutions have the
+form $Rb+z$ with $z\in\Null(A)$, and there are $n-m$
+free coordinates. Among these solutions $Rb$ has least norm
+because it belongs to the row space. In the square invertible
+case both formulas give $A^{-1}$. Rectangular one-sided inverses
+can be nonunique. The displayed ones send the corresponding
+orthogonal complement to zero or select the row-space solution.
+
+\begin{worked}{Read the dimensions from one solvable and one unsolvable system}
+Suppose $Ax=e_1=(1,0,0)\T$ has no solution, and
+$Ax=e_2=(0,1,0)\T$ has exactly one. There are $m=3$ rows
+and $r<3$ because $e_1\notin\Col(A)$. Uniqueness forces
+$\Null(A)=\{0\}$, so $r=n$. Both $A_1=\cv{0\\1\\0}$ and
+$A_2=\cv{0&0\\1&0\\0&1}$ obey these constraints, with $n=1$
+and $n=2$. For $A_1$, $A_1\T A_1=[1]$ and
+$A_1A_1\T=\diag(0,1,0)$. For $A_2$, these products are $I_2$
+and $\diag(0,1,1)$. In both cases the first is positive
+definite and has determinant $1$. The second is positive
+semidefinite of determinant $0$. When $A$ is square the
+determinants agree by multiplicativity, both equal to $(\det A)^2$.
+Since $A\T$ is onto $\R^n$, $A\T y=c$ is solvable for every
+$c\in\R^n$, with $3-n$ free coordinates.
+\end{worked}
+
+\begin{worked}{A known column combination and its closest point}
+If $A=[v_1\ v_2\ v_3]$, then $x_0=(1,-1,1)\T$ solves
+$Ax=v_1-v_2+v_3$ directly. If $v_1-v_2+v_3=0$, that $x_0$
+is a nonzero null direction, so the homogeneous system has
+infinitely many solutions. If the three columns are orthonormal,
+the best approximation of $v_3$ by $c_1v_1+c_2v_2$ is $0$:
+both inner-product coefficients vanish.
+\end{worked}
+
+\subsection{Invert the restricted map between row and column spaces}
+By the orthogonal decompositions in Figure~\ref{fig:four-subspaces},
+$A$ maps $\Col(A\T)$ onto $\Col(A)$, since the input null component
+makes no contribution. It is injective on that row space. If
+$x,y$ lie in it and $Ax=Ay$, then $x-y$ lies in both
+$\Col(A\T)$ and $\Null(A)$, so $x-y=0$. Invert this
+restricted map on $\Col(A)$ and send $\Null(A\T)$ to zero.
+The resulting linear map is the Moore--Penrose pseudoinverse.
+
+In SVD coordinates, transpose the size of the diagonal block
+and replace each nonzero singular value by its reciprocal:
+\[
+ \Sigma^+=\cv{\diag(1/\sigma_1,\ldots,1/\sigma_r)&0\\0&0}_{n\times m},
+ \qquad A^+=V\Sigma^+U\T=\sum_{i=1}^r\frac{v_i u_i\T}{\sigma_i}.
+\]
+For $A=0$, $r=0$ and $A^+=0$ with reversed dimensions.
+Products with the original matrix are
+\[
+ \Sigma\Sigma^+=\diag(I_r,0_{m-r}),\quad
+ \Sigma^+\Sigma=\diag(I_r,0_{n-r}),\quad
+ AA^+=U_rU_r\T,\quad A^+A=V_rV_r\T.
+\]
+The last two are orthogonal projectors onto the column and row
+spaces. These identities recover the earlier left, right,
+and two-sided inverse formulas in the corresponding rank cases.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+ \node[box,minimum width=37mm] (in) at (0,0) {$x_r\in\Col(A\T)$};
+ \node[box,minimum width=37mm] (out) at (7.35,0) {$b_c\in\Col(A)$};
+ \node[box] (null) at (0,-1.5) {$x_n\in\Null(A)$};
+ \node[box] (left) at (7.35,-1.5) {$b_n\in\Null(A\T)$};
+ \draw[flow] ([yshift=5pt]in.east)--([yshift=5pt]out.west)
+   node[midway,above] {$A$};
+ \draw[arrow,greenplot] ([yshift=-5pt]out.west)--([yshift=-5pt]in.east)
+   node[midway,below] {$A^+$};
+ \draw[arrow,redplot] (null.east)--(2.95,-1.5) node[right] {$0$};
+ \draw[arrow,redplot] (left.west)--(4.39,-1.5) node[left] {$0$};
+\end{tikzpicture}
+\caption{The pseudoinverse reverses the action of $A$ between its two rank-$r$ subspaces. The null and left null components are mapped to zero by $A$ and $A^+$ respectively.}
+\end{figure}
+
+\subsection{Minimum-norm least squares and the Penrose identities}
+For arbitrary $b$ let $p=P_{\Col(A)}b=AA^+b$. Each least-squares
+solution has $Ax=p$. Its row-space component is uniquely fixed
+by the restricted inverse as $A^+p=A^+b$, while its null component
+is arbitrary. By the Pythagorean identity the unique minimum-norm
+least-squares solution is
+\[
+ x_\star=A^+b,\qquad
+ \{x:\norm{Ax-b}\text{ is minimal}\}=x_\star+\Null(A),\qquad
+ b-Ax_\star=(I-AA^+)b.
+\]
+This argument also proves the normal equations are solvable for
+every $b$ even with dependent columns.
+
+The four Penrose identities for $G=A^+$ are
+\[
+ AGA=A,\quad GAG=G,\quad (AG)\T=AG,\quad (GA)\T=GA.
+\]
+They follow directly from the two orthogonal projections and the
+restricted inverse. They also characterize $G$. For any $G$
+satisfying the identities, $AG$ is a symmetric idempotent with
+range $\Col(A)$ by $AGA=A$. The nullspace of $GA$ equals
+$\Null(A)$ because $AGA=A$, so $GA$ is the orthogonal projector
+onto $\Col(A\T)$. Moreover $G=GAG=(GA)G=G(AG)$, which
+forces its outputs into the row space and sends the left nullspace
+to zero. The value on the column space is therefore fixed by the
+one-to-one restricted inverse.
+
+\begin{worked}{A rank-deficient inconsistent system}
+Let $A=\cv{4&3\\8&6}$ and $b=(1,0)\T$. The rank-one SVD gives
+\[
+ A^+=\frac1{125}\cv{4&8\\3&6},\quad
+ x_\star=\frac1{125}\cv{4\\3},\quad
+ p=\tfrac15\cv{1\\2},\quad
+ b-p=\tfrac15\cv{4\\-2}.
+\]
+The residual is perpendicular to $(1,2)\T$, and $x_\star$
+lies along the row direction $(4,3)\T$. All minimizers add
+$t(3,-4)\T$ to $x_\star$, increasing squared length by $25t^2$.
+\end{worked}
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+Tiny singular values can amplify data perturbations when inverted.
+A numerical implementation selects a relative tolerance
+to decide which singular values count as zero at the precision
+of the data. The script shows the cutoff and tests all four
+identities on the exact rank-one example.
+\begin{lstlisting}[style=labpython,caption={pseudoinverse.py}]
+"""A minimum-norm least-squares solution using the SVD (requires NumPy)."""
+
+import numpy as np
+
+
+def pseudoinverse(a):
+    a = np.asarray(a, dtype=float)
+    if a.ndim != 2 or 0 in a.shape:
+        raise ValueError("Expected a nonempty matrix.")
+    u, s, vt = np.linalg.svd(a, full_matrices=False)
+    tol = max(a.shape) * np.finfo(s.dtype).eps * s[0]
+    keep = s > tol
+    return (vt[keep, :].T / s[keep]) @ u[:, keep].T
+
+
+if __name__ == "__main__":
+    a = np.array([[4.0, 3.0], [8.0, 6.0]])
+    b = np.array([1.0, 0.0])
+    g = pseudoinverse(a)
+    np.testing.assert_allclose(a @ g @ a, a, atol=1e-13)
+    np.testing.assert_allclose(g @ a @ g, g, atol=1e-13)
+    np.testing.assert_allclose((a @ g).T, a @ g, atol=1e-13)
+    np.testing.assert_allclose((g @ a).T, g @ a, atol=1e-13)
+    x = g @ b
+    np.testing.assert_allclose(x, np.array([4, 3]) / 125)
+    np.testing.assert_allclose(a.T @ (b - a @ x), [0, 0], atol=1e-13)
+    print("A^+ b =", x)
+    print("Projection:", a @ x)
+    print("Residual:", b - a @ x)
+\end{lstlisting}
+
+\section{Image Compression by Changes of Basis}
+\label{sec:compression}
+
+\subsection{Pixels as coordinates}
+A grayscale image with $512$ rows and $512$ columns gives
+$n=512^2=262144$ pixel values. With $8$ bits per pixel each
+value lies between $0$ and $255$. Stacking the entries in
+some fixed order gives a vector $p\in\R^n$. In the standard
+basis, each coordinate refers to one pixel. Small coefficients
+in a better-chosen basis can express fine details, while a few
+large coefficients describe most of the visible pattern.
+
+For an orthonormal basis $W=[w_1\ \cdots\ w_n]$,
+\[
+ p=Wc=\sum_i c_i w_i,\qquad c=W\T p .
+\]
+This coordinate change is exactly reversible in exact arithmetic.
+Replace $c$ by a sparse $\hat c$ and reconstruct $\hat p=W\hat c$.
+If we keep a set $S$ of coefficient indices and set the others
+to zero, then
+\[
+ \hat p=\sum_{i\in S}c_iw_i,\qquad
+ \norm{p-\hat p}^2=\sum_{i\notin S}|c_i|^2.
+\]
+Thus the best $k$-coefficient approximation in this basis keeps
+the $k$ largest magnitudes. For example one might keep only
+three coefficients of a very smooth $8\times8$ patch.
+The retained positions also need to be represented. Quantizing
+the retained values to a discrete grid loses further precision,
+as follows from replacing $c_i$ by a nearby value in the same
+norm identity. Storage depends on the representation of both
+values and positions.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+ \begin{scope}[x=.57cm,y=.57cm]
+ \draw[step=1,thin,black!28] (0,0) grid (6,6);
+ \draw[navy,thick] (0,0) rectangle (6,6);
+ \filldraw[fill=blueplot!24,draw=blueplot,thick] (0,5) rectangle (1,6);
+ \node[below,font=\small] at (3,0) {$512$ pixels};
+ \node[left,font=\small] at (0,3) {$512$};
+ \draw[flow] (.5,5.5)--(2.25,6.47)
+   node[right,font=\small] {$8\times8$ patch};
+ \end{scope}
+ \begin{scope}[shift={(8.65,2.10)}]
+ \node[box] (p) at (0,1.06) {Pixels $p$};
+ \node[box] (c) at (0,0) {Coefficients $c$};
+ \node[box] (q) at (0,-1.06) {Sparse $\hat c$};
+ \node[box] (r) at (0,-2.12) {Reconstruction $\hat p$};
+ \draw[flow] (p)--(c) node[midway,right,font=\small] {Analysis};
+ \draw[flow] (c)--(q) node[midway,right,font=\small] {Keep large terms};
+ \draw[flow] (q)--(r) node[midway,right,font=\small] {Synthesis};
+ \end{scope}
+\end{tikzpicture}
+\caption{An image can be divided into smaller blocks. Each $8\times8$ patch has $64$ scalar coefficients in a two-dimensional orthonormal basis. The left grid is schematic.}
+\label{fig:compression-flow}
+\end{figure}
+
+\subsection{Fourier and cosine bases}
+The first Fourier basis vector is constant. Following columns
+sample $(1,\omega,\omega^2,\ldots,\omega^{n-1})\T$ and higher
+harmonics, with $\omega=e^{2\pi\ii/n}$. For a 2D patch, products
+of one-dimensional basis vectors in the two coordinates form a
+basis of patches. Low-frequency patterns vary slowly across a block
+and capture the average and broad changes. High-frequency patterns
+can represent edges and texture. The example vectors
+\[
+ \cv{1\\1\\1\\1\\1\\1\\1\\1},\qquad
+ \cv{1\\1\\1\\1\\-1\\-1\\-1\\-1},\qquad
+ \cv{1\\-1\\1\\-1\\1\\-1\\1\\-1}
+\]
+show a constant component, a half-block difference, and an
+alternating pattern, respectively. They have the same squared
+length $8$ and represent progressively faster changes.
+
+JPEG uses a real cosine transform on $8\times8$ blocks.
+For a general length $n$, define the orthonormal analysis matrix
+\[
+ D_{kj}=\alpha_k\cos\!\left(\frac{\pi k}{n}(j+\tfrac12)\right),
+ \quad 0\le k,j<n,\qquad
+ \alpha_0=\frac1{\sqrt n},\qquad \alpha_k=\sqrt{\frac2n}\ (k\ge1).
+\]
+For integer $1\le\ell<2n$, the sum of
+$\cos(\pi\ell(j+1/2)/n)$ over $j=0,\ldots,n-1$ vanishes.
+This follows by taking the real part of the finite geometric
+sum, which is zero for even $\ell$ and purely imaginary for
+odd $\ell$. The cosine product identity then gives squared
+norms $n$ for the constant row before normalization, $n/2$ for
+other rows, and zero dot product between distinct rows.
+For an image block $X$, analysis is $C=DXD\T$ and synthesis
+is $X=D\T C D$. Both operations are separable into transforms
+on rows and columns. High frequencies in each direction occupy
+large row or column indices in $C$. JPEG typically uses
+position-dependent quantization to reduce storage. Color images
+also use a representation distinguishing brightness and color
+components, which need not be coded at the same resolution.
+
+\subsection{A Haar wavelet basis in \texorpdfstring{$\R^8$}{R8}}
+A simple wavelet basis begins with a constant vector and then
+uses differences on intervals with decreasing length. The unscaled
+matrix of basis columns is
+\[
+ W_0=\cv{
+ 1&1&1&0& 1&0&0&0\\
+ 1&1&1&0&-1&0&0&0\\
+ 1&1&-1&0&0&1&0&0\\
+ 1&1&-1&0&0&-1&0&0\\
+ 1&-1&0&1&0&0&1&0\\
+ 1&-1&0&1&0&0&-1&0\\
+ 1&-1&0&-1&0&0&0&1\\
+ 1&-1&0&-1&0&0&0&-1}.
+\]
+Its column lengths are $\sqrt8,\sqrt8,2,2,\sqrt2,\sqrt2,\sqrt2,\sqrt2$.
+The columns are mutually orthogonal. Disjoint supports give zero
+products. On the support of a shorter difference the longer-scale
+column is constant, so the difference's sum vanishes.
+Divide each column by its length to obtain $W$. Then
+$p=Wc$ and $c=W^{-1}p=W\T p$.
+The coefficient of the constant is $\sum_j p_j/\sqrt8$.
+For example $p=(5,5,5,5,1,1,1,1)\T$ has coefficients
+$(3\sqrt8,2\sqrt8,0,\ldots,0)\T$, since values only change across
+the middle. Thus two coordinates suffice for this signal in the Haar basis.
+
+The fast Haar transform computes successive pair averages and
+differences $(u+v)/\sqrt2$ and $(u-v)/\sqrt2$ and recurses on
+the averages, placing the differences at their corresponding level.
+There are $n/2+n/4+\cdots+1=n-1$ pairs when $n$ is a power of
+two. A useful transform combines efficient analysis and synthesis
+with few large coefficients on the class of images of interest.
+JPEG~2000 uses wavelet transforms. Haar illustrates the principle.
+For video, nearby frames are usually correlated. A predictor made
+from already coded information can provide an approximate next
+frame, and the encoder can send corrections for the prediction
+residual. Transforms of residual blocks can then be compressed too.
+
+\subsection{Compare sparse transforms with a matrix approximation}
+For an $8\times8$ patch $X$, form one estimate by keeping the
+eight largest cosine coefficients and one by keeping the eight
+largest Haar coefficients. A third estimate keeps two SVD
+components of $X$ itself. It is the closest rank-two matrix for
+the Frobenius norm, as shown in Section~\ref{sec:svd}. Its two
+rank-one components use $2(8+8+1)=34$ scalar factor entries
+when stored directly, compared with eight values and their positions
+for each sparse transform. The two approaches impose different
+constraints. In particular, a sparse coefficient budget and a
+matrix-rank budget do not directly specify equal file sizes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=3.65mm,y=-3.65mm]
+\begin{scope}[shift={(0,0)}]
+\foreach \col/\tone in {0/79,1/83,2/79,3/75,4/47,5/42,6/38,7/34} {
+  \fill[black!\tone] (\col,0) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/84,1/71,2/76,3/71,4/44,5/39,6/35,7/31} {
+  \fill[black!\tone] (\col,1) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/81,1/77,2/64,3/68,4/40,5/36,6/32,7/27} {
+  \fill[black!\tone] (\col,2) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/78,1/74,2/69,3/56,4/37,5/33,6/29,7/24} {
+  \fill[black!\tone] (\col,3) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/55,1/50,2/46,3/42,4/25,5/30,6/25,7/21} {
+  \fill[black!\tone] (\col,4) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/51,1/47,2/43,3/38,4/31,5/18,6/22,7/18} {
+  \fill[black!\tone] (\col,5) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/48,1/44,2/40,3/35,4/28,5/24,6/11,7/15} {
+  \fill[black!\tone] (\col,6) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/45,1/41,2/36,3/32,4/25,5/20,6/16,7/3} {
+  \fill[black!\tone] (\col,7) rectangle ++(1,1);
+}
+\draw[navy,thin] (0,0) rectangle (8,8);
+\node[font=\small] at (4,9) {Original};
+\end{scope}
+\begin{scope}[shift={(10,0)}]
+\foreach \col/\tone in {0/85,1/81,2/79,3/69,4/52,5/43,6/41,7/36} {
+  \fill[black!\tone] (\col,0) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/82,1/77,2/74,3/64,4/47,5/37,6/34,7/28} {
+  \fill[black!\tone] (\col,1) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/81,1/75,2/71,3/62,4/44,5/35,6/31,7/25} {
+  \fill[black!\tone] (\col,2) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/74,1/67,2/63,3/55,4/41,5/33,6/29,7/23} {
+  \fill[black!\tone] (\col,3) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/60,1/52,2/49,3/44,4/33,5/28,6/25,7/18} {
+  \fill[black!\tone] (\col,4) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/52,1/45,2/42,3/38,4/30,5/26,6/23,7/15} {
+  \fill[black!\tone] (\col,5) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/51,1/42,2/39,3/35,4/27,5/24,6/20,7/12} {
+  \fill[black!\tone] (\col,6) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/48,1/39,2/34,3/30,4/22,5/18,6/13,7/4} {
+  \fill[black!\tone] (\col,7) rectangle ++(1,1);
+}
+\draw[navy,thin] (0,0) rectangle (8,8);
+\node[font=\small] at (4,9) {Cosine, 8 terms};
+\node[font=\scriptsize] at (4,10.3) {RMSE 9.24};
+\end{scope}
+\begin{scope}[shift={(20,0)}]
+\foreach \col/\tone in {0/82,1/82,2/73,3/73,4/43,5/43,6/34,7/34} {
+  \fill[black!\tone] (\col,0) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/82,1/82,2/73,3/73,4/43,5/43,6/34,7/34} {
+  \fill[black!\tone] (\col,1) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/75,1/75,2/67,3/67,4/37,5/37,6/28,7/28} {
+  \fill[black!\tone] (\col,2) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/75,1/75,2/67,3/67,4/37,5/37,6/28,7/28} {
+  \fill[black!\tone] (\col,3) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/51,1/51,2/42,3/42,4/28,5/28,6/20,7/20} {
+  \fill[black!\tone] (\col,4) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/51,1/51,2/42,3/42,4/28,5/28,6/20,7/20} {
+  \fill[black!\tone] (\col,5) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/45,1/45,2/36,3/36,4/22,5/22,6/13,7/13} {
+  \fill[black!\tone] (\col,6) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/45,1/45,2/36,3/36,4/22,5/22,6/13,7/13} {
+  \fill[black!\tone] (\col,7) rectangle ++(1,1);
+}
+\draw[navy,thin] (0,0) rectangle (8,8);
+\node[font=\small] at (4,9) {Haar, 8 terms};
+\node[font=\scriptsize] at (4,10.3) {RMSE 9.57};
+\end{scope}
+\begin{scope}[shift={(30,0)}]
+\foreach \col/\tone in {0/85,1/81,2/77,3/73,4/46,5/42,6/38,7/34} {
+  \fill[black!\tone] (\col,0) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/82,1/78,2/74,3/69,4/43,5/39,6/35,7/31} {
+  \fill[black!\tone] (\col,1) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/79,1/75,2/70,3/66,4/40,5/36,6/32,7/27} {
+  \fill[black!\tone] (\col,2) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/76,1/72,2/67,3/63,4/37,5/33,6/28,7/24} {
+  \fill[black!\tone] (\col,3) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/54,1/50,2/46,3/42,4/32,5/28,6/24,7/19} {
+  \fill[black!\tone] (\col,4) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/51,1/47,2/43,3/38,4/29,5/25,6/20,7/16} {
+  \fill[black!\tone] (\col,5) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/49,1/44,2/40,3/35,4/26,5/21,6/17,7/12} {
+  \fill[black!\tone] (\col,6) rectangle ++(1,1);
+}
+\foreach \col/\tone in {0/46,1/41,2/36,3/32,4/23,5/18,6/14,7/9} {
+  \fill[black!\tone] (\col,7) rectangle ++(1,1);
+}
+\draw[navy,thin] (0,0) rectangle (8,8);
+\node[font=\small] at (4,9) {Rank-two SVD};
+\node[font=\scriptsize] at (4,10.3) {RMSE 6.56};
+\end{scope}
+\end{tikzpicture}
+\caption{An eight-by-eight grayscale patch and three reconstructions.
+The cosine and Haar panels retain eight coefficients each.
+The SVD panel retains the first two matrix components.}
+\label{fig:compression-demo}
+\end{figure}
+
+
+In Figure~\ref{fig:compression-demo}, RMSE is the Frobenius norm
+of the difference divided by $\sqrt{64}=8$. The script calculates
+it before rounding intensities for display. This one synthetic block
+has a sharp step and a smoother variation, so some errors are spread
+across pixels and others concentrate near boundaries.
+
+\Needspace{12\baselineskip}
+\subsection{Numerical example}
+The script builds the pixel block from a formula, generates the two
+orthonormal transforms, and compares the reconstructions with a
+truncated SVD. The optional command-line argument
+\texttt{--tikz compression.tex} writes the TikZ figure and its
+computed intensity data. The lecture notes include that data
+directly in Figure~\ref{fig:compression-demo}.
+\begin{lstlisting}[style=labpython,caption={compression.py}]
+"""Compare truncated DCT, Haar, and SVD (requires NumPy)."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+
+def cosine_basis(n):
+    k = np.arange(n)[:, None]
+    j = np.arange(n)[None, :]
+    d = np.sqrt(2 / n) * np.cos(np.pi * k * (j + 0.5) / n)
+    d[0, :] = 1 / np.sqrt(n)
+    return d
+
+
+def haar_basis(n):
+    if n < 1 or n & (n - 1):
+        raise ValueError("Haar basis requires a power of two.")
+    columns = [np.ones(n) / np.sqrt(n)]
+    width = n
+    while width >= 2:
+        for start in range(0, n, width):
+            column = np.zeros(n)
+            middle, stop = start + width // 2, start + width
+            column[start:middle] = 1 / np.sqrt(width)
+            column[middle:stop] = -1 / np.sqrt(width)
+            columns.append(column)
+        width //= 2
+    return np.column_stack(columns)
+
+
+def largest_terms(coefficients, keep):
+    flat = coefficients.ravel()
+    indices = np.argsort(-abs(flat), kind="stable")[:keep]
+    sparse = np.zeros_like(flat)
+    sparse[indices] = flat[indices]
+    return sparse.reshape(coefficients.shape)
+
+
+def tikz_figure(panels, original):
+    lines = [
+        r"\begin{figure}[H]",
+        r"\centering",
+        r"\begin{tikzpicture}[x=3.65mm,y=-3.65mm]",
+    ]
+    for j, (title, values) in enumerate(panels):
+        lines.append(rf"\begin{{scope}}[shift={{({j * 10},0)}}]")
+        tones = np.rint(100 * (1 - np.clip(values, 0, 255) / 255))
+        for row, shades in enumerate(tones.astype(int)):
+            entries = ",".join(f"{k}/{tone}" for k, tone in enumerate(shades))
+            lines.append(rf"\foreach \col/\tone in {{{entries}}} {{")
+            lines.append(
+                rf"  \fill[black!\tone] (\col,{row}) rectangle ++(1,1);"
+            )
+            lines.append("}")
+        error = np.sqrt(np.mean((values - original) ** 2))
+        lines += [
+            r"\draw[navy,thin] (0,0) rectangle (8,8);",
+            rf"\node[font=\small] at (4,9) {{{title}}};",
+        ]
+        if j:
+            lines.append(rf"\node[font=\scriptsize] at (4,10.3) {{RMSE {error:.2f}}};")
+        lines.append(r"\end{scope}")
+    lines += [
+        r"\end{tikzpicture}",
+        r"\caption{An eight-by-eight grayscale patch and three reconstructions.",
+        r"The cosine and Haar panels retain eight coefficients each.",
+        r"The SVD panel retains the first two matrix components.}",
+        r"\label{fig:compression-demo}",
+        r"\end{figure}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tikz", type=Path, help="write a TikZ figure")
+    args = parser.parse_args()
+
+    row, col = np.mgrid[0:8, 0:8]
+    original = (32 + 11 * col + 8 * row + 60 * (col >= 4)
+                + 52 * ((row >= 4) & (col < 4))
+                + 22 * (row == col)).astype(float)
+    d = cosine_basis(8)
+    w = haar_basis(8)
+    np.testing.assert_allclose(d @ d.T, np.eye(8), atol=1e-14)
+    np.testing.assert_allclose(w.T @ w, np.eye(8), atol=1e-14)
+
+    dct = d @ original @ d.T
+    haar = w.T @ original @ w
+    dct_fit = d.T @ largest_terms(dct, 8) @ d
+    haar_fit = w @ largest_terms(haar, 8) @ w.T
+    u, s, vt = np.linalg.svd(original, full_matrices=False)
+    rank_two = (u[:, :2] * s[:2]) @ vt[:2, :]
+    np.testing.assert_allclose(
+        np.linalg.norm(original - rank_two), np.linalg.norm(s[2:])
+    )
+
+    panels = [("Original", original), ("Cosine, 8 terms", dct_fit),
+              ("Haar, 8 terms", haar_fit), ("Rank-two SVD", rank_two)]
+    for title, values in panels[1:]:
+        rmse = np.sqrt(np.mean((values - original) ** 2))
+        print(f"{title}: RMSE = {rmse:.4f}")
+    if args.tikz:
+        args.tikz.write_text(tikz_figure(panels, original), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\markboth{References}{}
+\begin{enumerate}
+ \item Gilbert Strang, \emph{Linear Algebra}, MIT 18.06.
+   Lecture recordings 1--34 and the separate Quiz 2 review.
+ \item Gilbert Strang, \emph{Introduction to Linear Algebra},
+   5th ed., Wellesley--Cambridge Press, 2016.
+   Chapters 1--9 cover the core linear algebra and matrix
+   factorizations. Sections 10.1, 10.3, and 10.5 connect them to
+   networks, Markov models, and Fourier series.
+ \item \emph{Linear Algebra}, handwritten course notebook
+   accompanying the lectures.
+\end{enumerate}
+\end{document}
